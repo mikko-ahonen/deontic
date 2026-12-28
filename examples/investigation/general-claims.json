@@ -1,0 +1,52 @@
+{
+  "note": "Draft, not a format. General causal sentences in a syntax no parser accepts, each with what the record in incidents.json says about it: the validated claims whose cause and effect match its two terms, the rejected ones, and those proposed and not yet judged. The terms are definitions in dictionary.json. Instances were found by a throwaway script, not by an implementation. docs/investigation.md section 8 now proposes stating such claims between two constraints instead; these are kept as the first material for either.",
+  "record": "incidents.json",
+  "as_of": "2026-12-26",
+  "sentences": [
+    {
+      "source": "$$Applied Changes$$ contribute to $$Outcomes$$.",
+      "cause": "Applied Change",
+      "effect": "Outcome",
+      "instances": ["d-c-prune-ci", "m-c-recreated-wrong", "m-c-rotation-ingest", "m-c-rotation-keys", "p-c-shipping-loop"],
+      "counter_instances": [],
+      "proposed": [],
+      "investigations": ["inv-disk", "inv-ingest", "inv-miner"]
+    },
+    {
+      "source": "$$Unapplied Changes$$ contribute to $$Outcomes$$.",
+      "cause": "Unapplied Change",
+      "effect": "Outcome",
+      "instances": ["d-c-unapplied", "p-c-env-loop"],
+      "counter_instances": [],
+      "proposed": [],
+      "investigations": ["inv-disk", "inv-ingest"]
+    },
+    {
+      "source": "$$Unapplied Changes$$ contribute to $$Late Detections$$.",
+      "cause": "Unapplied Change",
+      "effect": "Late Detection",
+      "instances": ["p-c-unapplied"],
+      "counter_instances": [],
+      "proposed": [],
+      "investigations": ["inv-ingest"]
+    },
+    {
+      "source": "$$Blind Alerts$$ contribute to $$Late Detections$$.",
+      "cause": "Blind Alert",
+      "effect": "Late Detection",
+      "instances": ["p-c-stays-up", "p-c-unwatched"],
+      "counter_instances": ["m-c-threshold"],
+      "proposed": [],
+      "investigations": ["inv-ingest"]
+    },
+    {
+      "source": "$$Unattended Alerts$$ contribute to $$Outcomes$$.",
+      "cause": "Unattended Alert",
+      "effect": "Outcome",
+      "instances": [],
+      "counter_instances": [],
+      "proposed": ["d-c-unattended", "m-c-unattended"],
+      "investigations": []
+    }
+  ]
+}

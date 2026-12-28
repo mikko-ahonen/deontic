@@ -1,0 +1,306 @@
+{
+  "lexicon": "../dictionary.json",
+  "from": "2026-09-01",
+  "to": "2026-09-20",
+  "note": "One host, twenty days, real values with the host generalised. A proposed format: see docs/investigation-constraints.md \u00a75. The history was derived by a throwaway script outside this package, which does not evaluate.",
+  "sentences": [
+    "Every $change$ must @be applied@ within #1 day# after $Commit$.",
+    "The $Disk Use$ of every $host$ must be at most #85 percent# per day.",
+    "The $Reclaimable Space$ of every $host$ must be at most 20 per day."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "h1",
+        "type": "host",
+        "fields": {
+          "name": "app host"
+        }
+      },
+      {
+        "id": "c1",
+        "type": "change",
+        "from": "2026-09-03",
+        "fields": {
+          "commit": "cleanup job keeps two days",
+          "host": "h1",
+          "committed on": "2026-09-03"
+        }
+      },
+      {
+        "id": "a1",
+        "type": "application",
+        "from": "2026-09-17",
+        "fields": {
+          "change": "c1",
+          "applied on": "2026-09-17",
+          "verified": true
+        }
+      },
+      {
+        "id": "r01",
+        "type": "host reading",
+        "from": "2026-09-01",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-01",
+          "disk used": 84.9
+        }
+      },
+      {
+        "id": "r02",
+        "type": "host reading",
+        "from": "2026-09-02",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-02",
+          "disk used": 85.1
+        }
+      },
+      {
+        "id": "r03",
+        "type": "host reading",
+        "from": "2026-09-03",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-03",
+          "disk used": 86.5
+        }
+      },
+      {
+        "id": "r04",
+        "type": "host reading",
+        "from": "2026-09-04",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-04",
+          "disk used": 87.5
+        }
+      },
+      {
+        "id": "r05",
+        "type": "host reading",
+        "from": "2026-09-05",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-05",
+          "disk used": 85.8
+        }
+      },
+      {
+        "id": "r06",
+        "type": "host reading",
+        "from": "2026-09-06",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-06",
+          "disk used": 85.6
+        }
+      },
+      {
+        "id": "r07",
+        "type": "host reading",
+        "from": "2026-09-07",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-07",
+          "disk used": 75.8
+        }
+      },
+      {
+        "id": "r08",
+        "type": "host reading",
+        "from": "2026-09-08",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-08",
+          "disk used": 74.8
+        }
+      },
+      {
+        "id": "r09",
+        "type": "host reading",
+        "from": "2026-09-09",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-09",
+          "disk used": 54.3
+        }
+      },
+      {
+        "id": "r10",
+        "type": "host reading",
+        "from": "2026-09-10",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-10",
+          "disk used": 61.5
+        }
+      },
+      {
+        "id": "r11",
+        "type": "host reading",
+        "from": "2026-09-11",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-11",
+          "disk used": 60.0
+        }
+      },
+      {
+        "id": "r12",
+        "type": "host reading",
+        "from": "2026-09-12",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-12",
+          "disk used": 59.1
+        }
+      },
+      {
+        "id": "r13",
+        "type": "host reading",
+        "from": "2026-09-13",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-13",
+          "disk used": 61.2
+        }
+      },
+      {
+        "id": "r14",
+        "type": "host reading",
+        "from": "2026-09-14",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-14",
+          "disk used": 68.8
+        }
+      },
+      {
+        "id": "r15",
+        "type": "host reading",
+        "from": "2026-09-15",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-15",
+          "disk used": 71.7
+        }
+      },
+      {
+        "id": "r16",
+        "type": "host reading",
+        "from": "2026-09-16",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-16",
+          "disk used": 75.1
+        }
+      },
+      {
+        "id": "r17",
+        "type": "host reading",
+        "from": "2026-09-17",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-17",
+          "disk used": 80.2,
+          "reclaimable": 3.0
+        }
+      },
+      {
+        "id": "r18",
+        "type": "host reading",
+        "from": "2026-09-18",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-18",
+          "disk used": 43.4,
+          "reclaimable": 4.6
+        }
+      },
+      {
+        "id": "r19",
+        "type": "host reading",
+        "from": "2026-09-19",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-19",
+          "disk used": 47.7,
+          "reclaimable": 7.2
+        }
+      },
+      {
+        "id": "r20",
+        "type": "host reading",
+        "from": "2026-09-20",
+        "fields": {
+          "host": "h1",
+          "measured on": "2026-09-20",
+          "disk used": 47.9,
+          "reclaimable": 10.6
+        }
+      }
+    ]
+  },
+  "history": [
+    {
+      "sentence": 0,
+      "intervals": [
+        {
+          "from": "2026-09-01",
+          "to": "2026-09-04",
+          "outcome": "satisfied"
+        },
+        {
+          "from": "2026-09-05",
+          "to": "2026-09-20",
+          "outcome": "violated",
+          "offenders": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    {
+      "sentence": 1,
+      "intervals": [
+        {
+          "from": "2026-09-01",
+          "to": "2026-09-01",
+          "outcome": "satisfied"
+        },
+        {
+          "from": "2026-09-02",
+          "to": "2026-09-06",
+          "outcome": "violated",
+          "offenders": [
+            "h1"
+          ]
+        },
+        {
+          "from": "2026-09-07",
+          "to": "2026-09-20",
+          "outcome": "satisfied"
+        }
+      ]
+    },
+    {
+      "sentence": 2,
+      "intervals": [
+        {
+          "from": "2026-09-01",
+          "to": "2026-09-16",
+          "outcome": "skipped",
+          "reason": "missing_value",
+          "metric": "Reclaimable Space"
+        },
+        {
+          "from": "2026-09-17",
+          "to": "2026-09-20",
+          "outcome": "satisfied"
+        }
+      ]
+    }
+  ]
+}

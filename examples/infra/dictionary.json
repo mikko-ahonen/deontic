@@ -1,0 +1,220 @@
+{
+  "$schema": "../../conformance/dictionary.schema.json",
+  "name": "infra",
+  "version": "1",
+  "description": "A small infrastructure, as far as three incidents needed it: hosts, the services on them, their images, alert rules, changes and where they were applied, and a few kinds of configuration fact. Written after the incidents, to find out how many of their causes are a constraint that was violated beforehand. It models nothing that no cause in examples/investigation/incidents.json needed.",
+  "strictness": "strict",
+  "types": {
+    "host": {
+      "plural": "hosts",
+      "fields": {
+        "name": "text",
+        "egress": {"kind": "text", "values": ["open", "allowlist"]},
+        "swap": {"kind": "number", "description": "MB of swap."},
+        "logs shipped": "boolean",
+        "restart counts exported": "boolean"
+      }
+    },
+    "service": {
+      "plural": "services",
+      "description": "A container on a host.",
+      "fields": {
+        "name": "text",
+        "host": {"kind": "reference", "to": "host"},
+        "image": {"kind": "reference", "to": "image"},
+        "healthcheck": "boolean"
+      },
+      "tags": ["public"]
+    },
+    "image": {
+      "plural": "images",
+      "fields": {
+        "name": "text",
+        "version": "text",
+        "released on": "date",
+        "days behind": {"kind": "number", "description": "Days since the release of the oldest later version, 0 when current."}
+      },
+      "tags": [
+        {"name": "local-only", "description": "exists on one host and cannot be pulled again"},
+        {"name": "kept", "description": "labelled so that no cleanup removes it"}
+      ]
+    },
+    "exposure": {
+      "plural": "exposures",
+      "description": "A published advisory that applies to what a service runs.",
+      "fields": {
+        "service": {"kind": "reference", "to": "service"},
+        "advisory": "text",
+        "severity": {"kind": "text", "values": ["low", "medium", "high", "critical"]},
+        "published on": "date"
+      }
+    },
+    "intrusion": {
+      "plural": "intrusions",
+      "fields": {
+        "service": {"kind": "reference", "to": "service"},
+        "began on": "date"
+      }
+    },
+    "alert rule": {
+      "plural": "alert rules",
+      "fields": {
+        "name": "text",
+        "metric": "text",
+        "threshold": "number",
+        "minutes": {"kind": "number", "description": "How long the condition must hold before the rule fires."},
+        "loaded": {"kind": "boolean", "description": "The alerting service has it, as distinct from the repository having it."}
+      }
+    },
+    "alert firing": {
+      "plural": "alert firings",
+      "description": "One period during which a rule was firing.",
+      "fields": {
+        "rule": {"kind": "reference", "to": "alert rule"},
+        "began on": "date",
+        "acknowledged on": {"kind": "date", "optional": true, "description": "When somebody acted on it."}
+      }
+    },
+    "change": {
+      "plural": "changes",
+      "description": "A commit to the configuration of a host.",
+      "fields": {
+        "commit": "text",
+        "host": {"kind": "reference", "to": "host"},
+        "committed on": "date"
+      }
+    },
+    "application": {
+      "plural": "applications",
+      "description": "A change reaching a host: one entry of the operations log.",
+      "fields": {
+        "change": {"kind": "reference", "to": "change"},
+        "applied on": "date",
+        "verified": {"kind": "boolean", "description": "Its effect was observed on the host afterwards."}
+      }
+    },
+    "credential copy": {
+      "plural": "credential copies",
+      "description": "One place a credential's value is held.",
+      "fields": {
+        "credential": "text",
+        "service": {"kind": "reference", "to": "service"},
+        "registered": {"kind": "boolean", "description": "The rotation's list of consumers names it."}
+      }
+    },
+    "setting": {
+      "plural": "settings",
+      "fields": {
+        "service": {"kind": "reference", "to": "service"},
+        "name": "text",
+        "value": "text"
+      }
+    },
+    "component": {
+      "plural": "components",
+      "description": "A part of a service with a health of its own: a dictionary, an import.",
+      "fields": {
+        "service": {"kind": "reference", "to": "service"},
+        "name": "text",
+        "status": {"kind": "text", "values": ["healthy", "failing"]}
+      }
+    },
+    "virtual host": {
+      "plural": "virtual hosts",
+      "fields": {
+        "name": "text",
+        "resolution": {"kind": "text", "values": ["at startup", "per request"]}
+      }
+    },
+    "cleanup job": {
+      "plural": "cleanup jobs",
+      "fields": {
+        "host": {"kind": "reference", "to": "host"},
+        "keep hours": "number",
+        "bound": {"kind": "text", "values": ["age", "size per day", "size per build"]}
+      }
+    },
+    "project": {
+      "plural": "projects",
+      "description": "Something built and deployed from the shared templates.",
+      "fields": {
+        "name": "text",
+        "template version": "number",
+        "daily cache bust": "boolean"
+      }
+    },
+    "host reading": {
+      "plural": "host readings",
+      "fields": {
+        "host": {"kind": "reference", "to": "host"},
+        "measured on": "date",
+        "disk used": "number",
+        "cpu": "number",
+        "reclaimable": {"kind": "number", "description": "GB."}
+      }
+    },
+    "store reading": {
+      "plural": "store readings",
+      "fields": {
+        "service": {"kind": "reference", "to": "service"},
+        "measured on": "date",
+        "failed inserts": "number",
+        "tracker excess": {"kind": "number", "description": "MB by which the memory tracker exceeds resident memory."}
+      }
+    }
+  },
+  "verbs": {
+    "have": {
+      "object": "entity",
+      "description": "the generic have",
+      "pattern": {"kind": "reference"}
+    },
+    "be acknowledged": {
+      "subject": "alert firing",
+      "object": "none",
+      "description": "somebody acted on the firing; with a time expression, within the window",
+      "pattern": {"kind": "field", "at": "acknowledged on"}
+    },
+    "be applied": {
+      "subject": "change",
+      "object": "none",
+      "description": "an application of the change exists; with a time expression, its date falls in the window",
+      "pattern": {"kind": "record", "via": "application", "subject": "change", "at": "applied on"}
+    }
+  },
+  "events": {
+    "Commit": {"type": "change", "field": "committed on"},
+    "Firing": {"type": "alert firing", "field": "began on"}
+  },
+  "metrics": {
+    "Disk Use": {
+      "of": "host", "unit": "percent",
+      "description": "the highest 'disk used' among the host's readings in the window",
+      "pattern": {"kind": "aggregate", "via": "host reading", "subject": "host", "at": "measured on", "value": "disk used", "function": "max"}
+    },
+    "Reclaimable Space": {
+      "of": "host",
+      "description": "the highest 'reclaimable', in GB, among the host's readings in the window",
+      "pattern": {"kind": "aggregate", "via": "host reading", "subject": "host", "at": "measured on", "value": "reclaimable", "function": "max"}
+    },
+    "Failed Inserts": {
+      "of": "service",
+      "description": "the sum of 'failed inserts' over the service's readings in the window",
+      "pattern": {"kind": "aggregate", "via": "store reading", "subject": "service", "at": "measured on", "value": "failed inserts", "function": "sum"}
+    },
+    "Tracker Excess": {
+      "of": "service",
+      "description": "the highest 'tracker excess', in MB, among the service's readings in the window",
+      "pattern": {"kind": "aggregate", "via": "store reading", "subject": "service", "at": "measured on", "value": "tracker excess", "function": "max"}
+    },
+    "Version Lag": {
+      "of": "image", "unit": "day",
+      "description": "the image's 'days behind'",
+      "pattern": {"kind": "field", "name": "days behind"}
+    }
+  },
+  "definitions": [
+    "$Analytics Store$ refers to exactly one $service$ where name is \"clickhouse\".",
+    "$Deployed Image$ means any $image$ that @have@ a $service$."
+  ]
+}

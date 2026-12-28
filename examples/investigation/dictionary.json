@@ -1,0 +1,246 @@
+{
+  "$schema": "../../conformance/dictionary.schema.json",
+  "name": "investigation",
+  "version": "2.2",
+  "description": "Investigation knowledge as recorded state: what happened (occurrences), why (causal claims), how we know (evidence items and the links that attach them), and what was changed (interventions). Written against the unmodified language to find out how much of root cause analysis is already sayable; docs/investigation.md records what is not. A claim's standing is not a field here: it is the attestations recorded about the claim.",
+  "strictness": "strict",
+  "types": {
+    "investigation": {
+      "plural": "investigations",
+      "description": "One inquiry. What it explains is every occurrence of it tagged outcome: a real incident recurs, and has consequences that are outcomes of their own.",
+      "fields": {
+        "title": "text",
+        "status": {"kind": "text", "values": ["open", "closed"]},
+        "opened on": "date",
+        "closed on": {"kind": "date", "optional": true}
+      }
+    },
+    "occurrence": {
+      "plural": "occurrences",
+      "description": "A descriptive statement with an identity: something that happened, held, or failed to happen, at a particular time, to a particular thing.",
+      "fields": {
+        "statement": {"kind": "text", "description": "The descriptive sentence, as prose."},
+        "investigation": {"kind": "reference", "to": "investigation"},
+        "entity": {"kind": "text", "optional": true, "description": "The id of the domain entity the statement is about. Text, not a reference: a reference has one target type and this may be any."},
+        "entity type": {"kind": "text", "optional": true},
+        "started on": {"kind": "date", "optional": true},
+        "ended on": {"kind": "date", "optional": true},
+        "started at": {"kind": "text", "optional": true, "description": "Time of day, UTC, as HH:MM or HH:MM:SS. Text because the format has no kind finer than a date; no filter can order by it."},
+        "ended at": {"kind": "text", "optional": true},
+        "recorded by": "text"
+      },
+      "tags": [
+        {"name": "event", "description": "happened at a point in time"},
+        {"name": "state", "description": "held over an interval"},
+        {"name": "omission", "description": "something required or expected did not happen; an absence that was established, not merely unrecorded"},
+        {"name": "outcome", "description": "the thing an investigation explains"},
+        {"name": "design", "description": "a property of a routine, agreement or control as designed, rather than of how it was carried out"},
+        {"name": "machine-proposed", "description": "first asserted by a designated system"},
+        {"name": "ruled-out", "description": "considered and established not to have happened; kept, with what refuted it, so a claim that names it as a cause can be rejected for that reason"},
+        {"name": "unapplied-change", "description": "cause class: a change was decided or committed and did not reach the thing it was for"},
+        {"name": "blind-alert", "description": "cause class: an alert existed in the area and could not see this shape of failure"},
+        {"name": "late-detection", "description": "effect class: the failure was found late, or not by the means meant to find it"},
+        {"name": "unattended-alert", "description": "cause class: an alert fired and nobody acted on it"}
+      ]
+    },
+    "evidence item": {
+      "plural": "evidence items",
+      "description": "Something that can be pointed at: a log, a record, a document, an interview, or the outcome of evaluating a constraint.",
+      "fields": {
+        "title": "text",
+        "kind": {"kind": "text", "values": ["log", "record", "document", "interview", "measurement", "evaluation outcome"]},
+        "source": {"kind": "text", "description": "Where it is kept."},
+        "collected on": "date",
+        "collected by": "text",
+        "policy": {"kind": "text", "optional": true, "description": "evaluation outcome only: the profile's name and version."},
+        "policy digest": {"kind": "text", "optional": true, "description": "evaluation outcome only: the policy digest the outcome was computed under."},
+        "constraint": {"kind": "text", "optional": true, "description": "evaluation outcome only: the constraint id."},
+        "as of": {"kind": "date", "optional": true, "description": "evaluation outcome only: the evaluation date."},
+        "result": {"kind": "text", "optional": true, "values": ["satisfied", "violated", "skipped"]}
+      },
+      "tags": [
+        {"name": "lost", "description": "no longer exists; what it showed survives only where it was quoted"},
+        {"name": "secondhand", "description": "an account written afterwards from other sources, not the source itself"}
+      ]
+    },
+    "causal claim": {
+      "plural": "causal claims",
+      "description": "The assertion that one occurrence contributed to another. Contribution means: had the cause been absent, the effect would have been absent, later or smaller. It asserts neither necessity nor sufficiency.",
+      "fields": {
+        "cause": {"kind": "reference", "to": "occurrence"},
+        "effect": {"kind": "reference", "to": "occurrence"},
+        "investigation": {"kind": "reference", "to": "investigation"},
+        "rationale": {"kind": "text", "optional": true},
+        "asserted on": "date",
+        "asserted by": "text",
+        "supersedes": {"kind": "reference", "to": "causal claim", "optional": true, "description": "The claim this one revises. The older claim stays in the record."}
+      },
+      "tags": [
+        {"name": "validated", "description": "accepted by the investigation; must agree with the attestations"},
+        {"name": "rejected", "description": "considered and refuted; kept so the hypothesis is not re-examined blind"},
+        {"name": "inconclusive", "description": "the available evidence does not decide it"},
+        {"name": "root-cause", "description": "the investigation's finding that this cause is where intervention is worthwhile; a role within an investigation, not a kind of occurrence"},
+        {"name": "machine-proposed", "description": "first asserted by a designated system"}
+      ]
+    },
+    "evidence link": {
+      "plural": "evidence links",
+      "description": "An evidential statement: one evidence item bears on one occurrence or one causal claim. Exactly one of `occurrence` and `claim` is set.",
+      "fields": {
+        "evidence": {"kind": "reference", "to": "evidence item"},
+        "occurrence": {"kind": "reference", "to": "occurrence", "optional": true},
+        "claim": {"kind": "reference", "to": "causal claim", "optional": true},
+        "stance": {"kind": "text", "values": ["supports", "contradicts"]},
+        "note": {"kind": "text", "optional": true},
+        "linked on": "date"
+      }
+    },
+    "intervention": {
+      "plural": "interventions",
+      "description": "A change made because of a finding, and what became of it.",
+      "fields": {
+        "title": "text",
+        "finding": {"kind": "reference", "to": "causal claim"},
+        "changes": {"kind": "text", "description": "The id of the routine, responsibility, control or constraint that is changed."},
+        "decided on": "date",
+        "implemented on": {"kind": "date", "optional": true},
+        "assessed on": {"kind": "date", "optional": true},
+        "effective": {"kind": "boolean", "optional": true},
+        "effect": {"kind": "text", "optional": true, "description": "What was observed afterwards. A real assessment is rarely yes or no: 'held 20 days, outrun by a burst'."},
+        "application": {"kind": "reference", "to": "occurrence", "optional": true, "description": "The occurrence that is this change being made. A claim's cause is an occurrence, so a change that caused something later needs one."}
+      },
+      "tags": [
+        {"name": "containment", "description": "stops the harm now"},
+        {"name": "corrective", "description": "removes or bounds a cause"},
+        {"name": "detective", "description": "makes the failure visible sooner"},
+        {"name": "declined", "description": "considered and deliberately not made"}
+      ]
+    },
+    "open question": {
+      "plural": "open questions",
+      "description": "Something the investigation knows it does not know. The world is closed, so an unknown has to be a record or it reads as a no.",
+      "fields": {
+        "question": "text",
+        "investigation": {"kind": "reference", "to": "investigation"},
+        "about": {"kind": "reference", "to": "occurrence", "optional": true},
+        "raised on": "date",
+        "raised by": "text",
+        "answer": {"kind": "text", "optional": true, "description": "What was found. The question stays in the record with its answer."},
+        "answered on": {"kind": "date", "optional": true}
+      }
+    },
+    "hypothesis": {
+      "plural": "hypotheses",
+      "description": "The claim that a constraint's value before an outcome made a difference to it. Not a finding: a constraint written after an incident is not evidence for that incident. What can be established is whether the value held in the window, for how long, and whether making it hold was followed by the outcome again.",
+      "fields": {
+        "constraint": {"kind": "text", "description": "The constraint's id in the policy named by `policy`."},
+        "policy": "text",
+        "investigation": {"kind": "reference", "to": "investigation"},
+        "outcome": {"kind": "reference", "to": "occurrence"},
+        "kind": {"kind": "text", "values": ["prevent", "detect", "limit"], "description": "What the constraint is claimed to have done had it held otherwise: prevented the outcome, shown it sooner, or bounded it."},
+        "direction": {"kind": "text", "values": ["violation", "holding"], "description": "Which value is claimed to have contributed. Usually the violation; sometimes a constraint that held is the cause."},
+        "value": {"kind": "text", "values": ["violated", "satisfied", "unknown"], "description": "The constraint's value in the window before the outcome."},
+        "since": {"kind": "date", "optional": true, "description": "When that value began, where known."},
+        "lead days": {"kind": "number", "optional": true, "description": "Days from `since` to the outcome: how long the value was there to be seen."},
+        "basis": {"kind": "text", "description": "Where the value in the window comes from."},
+        "replay": {"kind": "text", "values": ["replayed", "derived from the report", "not possible"], "description": "replayed: the constraint was evaluated against recorded history. derived: read off what a report says. not possible: no history exists."},
+        "replay result": {"kind": "text", "optional": true, "values": ["supports", "refutes"], "description": "replayed only: whether history bears out the value the record gives the constraint and, for a detection constraint, what it would have shown. It does not say that holding the constraint would have helped; `test` is for that."},
+        "replay note": {"kind": "text", "optional": true, "description": "What the replay, or the attempt at one, showed."},
+        "theory": {"kind": "text", "description": "Why this value could produce this outcome, and within what time."},
+        "tested by": {"kind": "reference", "to": "intervention", "optional": true, "description": "The change that made the constraint hold, or stop holding: the only experiment there is."},
+        "test": {"kind": "text", "values": ["supports", "refutes", "untested"]},
+        "test note": {"kind": "text", "optional": true},
+        "raised on": "date",
+        "raised by": "text"
+      }
+    }
+  },
+  "verbs": {
+    "have": {
+      "object": "entity",
+      "description": "the generic have: an entity of the object's type is one reference step from the subject, in either direction",
+      "pattern": {"kind": "reference"}
+    },
+    "be evidenced by": {
+      "subject": "occurrence",
+      "object": "evidence item",
+      "description": "an evidence link with stance supports attaches the evidence item to the occurrence",
+      "pattern": {"kind": "record", "via": "evidence link", "subject": "occurrence", "object": "evidence", "at": "linked on", "where": "stance is supports"}
+    },
+    "be supported by": {
+      "subject": "causal claim",
+      "object": "evidence item",
+      "description": "an evidence link with stance supports attaches the evidence item to the claim",
+      "pattern": {"kind": "record", "via": "evidence link", "subject": "claim", "object": "evidence", "at": "linked on", "where": "stance is supports"}
+    },
+    "be contradicted by": {
+      "subject": "causal claim",
+      "object": "evidence item",
+      "description": "an evidence link with stance contradicts attaches the evidence item to the claim",
+      "pattern": {"kind": "record", "via": "evidence link", "subject": "claim", "object": "evidence", "at": "linked on", "where": "stance is contradicts"}
+    },
+    "be superseded by": {
+      "subject": "causal claim",
+      "object": "causal claim",
+      "description": "a later claim names the subject as the one it supersedes",
+      "pattern": {"kind": "record", "via": "causal claim", "subject": "supersedes", "object": "self", "at": "asserted on"}
+    },
+    "be addressed by": {
+      "subject": "causal claim",
+      "object": "intervention",
+      "description": "an intervention names the subject as its finding",
+      "pattern": {"kind": "record", "via": "intervention", "subject": "finding", "object": "self", "at": "decided on"}
+    },
+    "be refuted by": {
+      "subject": "occurrence",
+      "object": "evidence item",
+      "description": "an evidence link with stance contradicts attaches the evidence item to the occurrence",
+      "pattern": {"kind": "record", "via": "evidence link", "subject": "occurrence", "object": "evidence", "at": "linked on", "where": "stance is contradicts"}
+    },
+    "be the application of": {
+      "subject": "occurrence",
+      "object": "intervention",
+      "description": "an intervention names the subject as its application",
+      "pattern": {"kind": "record", "via": "intervention", "subject": "application", "object": "self"}
+    },
+    "be assessed": {
+      "subject": "intervention",
+      "object": "none",
+      "description": "the intervention's effectiveness has been assessed; with an anchored time expression, the assessment falls in the window",
+      "pattern": {"kind": "field", "at": "assessed on"}
+    }
+  },
+  "events": {
+    "Opening": {"type": "investigation", "field": "opened on"},
+    "Closure": {"type": "investigation", "field": "closed on"},
+    "Implementation": {"type": "intervention", "field": "implemented on"},
+    "Assessment": {"type": "intervention", "field": "assessed on"}
+  },
+  "attesters": {
+    "Investigation Lead": {"kind": "role", "plural": "Investigation Leads"},
+    "Process Owner": {"kind": "role", "plural": "Process Owners"},
+    "Incident Handler": {"kind": "role", "plural": "Incident Handlers", "description": "Whoever dealt with the incident as it happened, person or agent. Their judgements are contemporaneous and are not the investigation's validation."},
+    "Hypothesis Generator": {
+      "kind": "system",
+      "plural": "Hypothesis Generators",
+      "rubrics": {
+        "causal-plausibility-v1": {
+          "version": 1,
+          "claim": "given only the occurrences and evidence items of the investigation, the cause plausibly contributed to the effect and no recorded evidence item refutes it",
+          "confidence": "the judge's estimate that the investigation lead would validate the claim, from 0 to 1"
+        }
+      }
+    }
+  },
+  "definitions": [
+    "$Validated Claim$ means any $causal claim$ tagged validated.",
+    "$Root Cause Finding$ means any $causal claim$ tagged validated and root-cause.",
+    "$Closed Investigation$ means any $investigation$ where status is closed.",
+    "$Applied Change$ means any $occurrence$ that @be the application of@ an $intervention$.",
+    "$Unapplied Change$ means any $occurrence$ tagged unapplied-change.",
+    "$Blind Alert$ means any $occurrence$ tagged blind-alert.",
+    "$Late Detection$ means any $occurrence$ tagged late-detection.",
+    "$Unattended Alert$ means any $occurrence$ tagged unattended-alert.",
+    "$Outcome$ means any $occurrence$ tagged outcome."
+  ]
+}

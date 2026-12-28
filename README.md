@@ -24,6 +24,11 @@ the closed-class vocabulary, the shapes, filters and paths, attestation,
 the storage form, the interpretation rules, the outcome model, and how it
 relates to Attempto Controlled English and to deontic logic.
 
+[docs/investigation.md](docs/investigation.md) is a concept for carrying
+root cause analysis the same way, with worked dictionaries, profiles and
+three recorded incidents under `examples/investigation/` and
+`examples/infra/`.
+
 ## Conformance
 
 `conformance/` is the normative test data: source text plus the result every
