@@ -96,8 +96,8 @@
      "source": "No $project$ where template version is less than <current template version> may @exist@.",
      "extensions": {"investigation": {"history": ["each project's repository"]}}},
     {"id": "reclaimable-bounded", "groups": ["detect"], "refs": [{"scheme": "investigation", "id": "inv-disk"}],
-     "source": "The $Reclaimable Space$ of every $host$ must be at most 20 per day.",
-     "extensions": {"investigation": {"history": ["metric history"], "note": "The metric reached the host on 2026-09-17, after two occurrences."}}},
+     "source": "The $Reclaimable Space$ of every $host$ must be at most 40 per day.",
+     "extensions": {"investigation": {"history": ["metric history"], "note": "The metric reached the host on 2026-09-17, after two occurrences. Raised at 20; replayed over the 102 days the metric exists, 40 announces the same three crossings with half the false alarms, and 20 stays in the record of what was raised."}}},
     {"id": "local-images-kept", "groups": ["prevent"], "refs": [{"scheme": "investigation", "id": "inv-disk"}],
      "source": "Every $image$ tagged local-only must be tagged kept.",
      "extensions": {"investigation": {"history": ["observation on the host", "operations log"]}}}

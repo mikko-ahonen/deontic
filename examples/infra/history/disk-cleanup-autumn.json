@@ -2,8 +2,8 @@
   "lexicon": "../dictionary.json",
   "from": "2026-09-01",
   "to": "2026-12-27",
-  "note": "One host, 118 days, real values with the host generalised. Four cleanup regimes, each a record in force from its first full day; daily peaks of disk use and of reclaimable space. `hypotheses` is what each pair of histories reads as, by the rules of docs/investigation-constraints.md §5. Derived by a throwaway script outside this package, which does not evaluate.",
-  "sentences": ["No $cleanup job$ where keep hours is more than 48 may @exist@.", "No $cleanup job$ where bound is not \"size per build\" may @exist@.", "The $Disk Use$ of every $host$ must be at most #85 percent# per day.", "The $Reclaimable Space$ of every $host$ must be at most 20 per day."],
+  "note": "One host, 118 days, real values with the host generalised. Four cleanup regimes, each a record in force from its first full day; daily peaks of disk use and of reclaimable space. The last two sentences are the same detector at two bounds, so the two can be compared on one history. `hypotheses` is what each pair of histories reads as, by the rules of docs/investigation-constraints.md §5. Derived by a throwaway script outside this package, which does not evaluate.",
+  "sentences": ["No $cleanup job$ where keep hours is more than 48 may @exist@.", "No $cleanup job$ where bound is not \"size per build\" may @exist@.", "The $Disk Use$ of every $host$ must be at most #85 percent# per day.", "The $Reclaimable Space$ of every $host$ must be at most 20 per day.", "The $Reclaimable Space$ of every $host$ must be at most 40 per day."],
   "world": {"entities": [
     {"id": "h1", "type": "host", "fields": {"name": "app host"}},
     {"id": "j1", "type": "cleanup job", "until": "2026-09-18", "fields": {"host": "h1", "keep hours": 168, "bound": "age"}},
@@ -170,12 +170,27 @@
       {"from": "2026-12-21", "to": "2026-12-25", "outcome": "satisfied"},
       {"from": "2026-12-26", "to": "2026-12-26", "outcome": "violated", "offenders": ["h1"]},
       {"from": "2026-12-27", "to": "2026-12-27", "outcome": "satisfied"}
+    ]},
+    {"sentence": 4, "intervals": [
+      {"from": "2026-09-01", "to": "2026-09-16", "outcome": "skipped", "reason": "missing_value", "metric": "Reclaimable Space"},
+      {"from": "2026-09-17", "to": "2026-09-22", "outcome": "satisfied"},
+      {"from": "2026-09-23", "to": "2026-10-07", "outcome": "violated", "offenders": ["h1"]},
+      {"from": "2026-10-08", "to": "2026-10-24", "outcome": "satisfied"},
+      {"from": "2026-10-25", "to": "2026-10-26", "outcome": "violated", "offenders": ["h1"]},
+      {"from": "2026-10-27", "to": "2026-11-01", "outcome": "satisfied"},
+      {"from": "2026-11-02", "to": "2026-11-03", "outcome": "violated", "offenders": ["h1"]},
+      {"from": "2026-11-04", "to": "2026-11-16", "outcome": "satisfied"},
+      {"from": "2026-11-17", "to": "2026-11-17", "outcome": "violated", "offenders": ["h1"]},
+      {"from": "2026-11-18", "to": "2026-11-23", "outcome": "satisfied"},
+      {"from": "2026-11-24", "to": "2026-11-24", "outcome": "violated", "offenders": ["h1"]},
+      {"from": "2026-11-25", "to": "2026-12-27", "outcome": "satisfied"}
     ]}
   ],
   "hypotheses": [
     {"condition": 0, "outcome": 2, "kind": "limit", "while condition violated": {"days": 17, "onsets": 1}, "while condition satisfied": {"days": 101, "onsets": 3}, "unknown days": 0, "reading": "refutes"},
     {"condition": 1, "outcome": 2, "kind": "limit", "while condition violated": {"days": 85, "onsets": 4}, "while condition satisfied": {"days": 33, "onsets": 0}, "unknown days": 0, "reading": "supports"},
     {"condition": 1, "outcome": 3, "kind": "limit", "while condition violated": {"days": 69, "onsets": 4}, "while condition satisfied": {"days": 33, "onsets": 4}, "unknown days": 16, "reading": "refutes"},
-    {"condition": 3, "outcome": 2, "kind": "detect", "onsets": 3, "announced": 3, "lead days": [3, 5, 0], "missed": 0, "alarms": 8, "false alarms": 6, "days in alarm": 57, "days known": 102, "reading": "supports"}
+    {"condition": 3, "outcome": 2, "kind": "detect", "onsets": 3, "announced": 3, "lead days": [3, 5, 0], "missed": 0, "alarms": 8, "false alarms": 6, "days in alarm": 57, "days known": 102, "reading": "supports"},
+    {"condition": 4, "outcome": 2, "kind": "detect", "onsets": 3, "announced": 3, "lead days": [2, 4, 0], "missed": 0, "alarms": 5, "false alarms": 3, "days in alarm": 21, "days known": 102, "reading": "supports"}
   ]
 }

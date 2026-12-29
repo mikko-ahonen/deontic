@@ -21,7 +21,7 @@ result of a throwaway check; §1 here replaces it.
 
 ## 1. Outcomes
 
-16 of 22 constraints are satisfied, on 481 records as of 2026-12-29. The
+16 of 22 constraints are satisfied, on 492 records as of 2026-12-29. The
 constructed case `onboarding-217.json` evaluates to exactly its
 hand-derived outcomes.
 
@@ -31,53 +31,64 @@ hand-derived outcomes.
 | `rejected-attested` | 7 | 6 | Same. All 7 were rejected by the handler only. |
 | `root-cause-accepted` | 4 | 4 | Same: no process owner has accepted a root cause. |
 | `root-cause-addressed` | 1 | 1 | The rule is wrong (findings §4.6): the cause was accepted, on purpose. |
-| `intervention-assessed` | 14 | 1 | Three different things: §2. |
+| `intervention-assessed` | 1 | 1 | Assessed late, with no verdict: §2. |
 | `closed-in-time` | 1 | 0 | A real deficiency: §3. |
 
 The counts of the first two moved because the record changed, not because
 the evaluator reads them differently. Three claims have since been
 validated by a lead, the first in the record; they are not offenders.
 
-## 2. `intervention-assessed`: 14 offenders are three groups
+## 2. `intervention-assessed`: 14 offenders became 1
 
 The constraint is "Every intervention where implemented on is not empty
-must be assessed within 90 days after Implementation."
+must be assessed within 90 days after Implementation." The evaluator
+first reported 14 offenders, in three groups:
 
 | Group | Count | Reading |
 |---|---|---|
-| Assessed on the day it was implemented | 6 | The rule is wrong for dates. |
-| Not assessed, 2 to 68 days after implementation | 7 | The evaluator and the corpus disagree with the sequencing shape. |
+| Assessed on the day it was implemented | 6 | The window excluded the anchor's own date. |
+| Not assessed, 2 to 68 days after implementation | 7 | The window was still open. |
 | Not assessed, 94 days after implementation | 1 | A real deficiency, the one the hand check found. |
 
-**Same day.** "After" is strict, and the record holds dates. Killing a
+**Same day.** "After" was strict, and the record holds dates. Killing a
 process and seeing the load return to normal within the hour is an
-assessment on the implementation's date, and it offends. Six of the 19
-assessed interventions are like this, and four of them are containment
-steps and an upgrade: the ones whose effect is known soonest. This is the time-of-day gap again (findings §7, gap 5), now with a
-count from an evaluator. Until times exist, the choice is between "on or
-after" and marking every same-day check as an offender.
+assessment on the implementation's date, and it offended. Six of the 20
+assessed interventions are like this, four of them containment steps and
+an upgrade: the ones whose effect is known soonest.
 
 **Window still open.** A fix made two days ago and not yet assessed
-offends. The same rule in the sequencing shape, "Assessment must occur
-within 90 days after Implementation", was evaluated against the same
-record: it leaves those seven alone and reports the other seven. The
-evaluate corpus pins the open window for the sequencing shape
-(`sequencing-window-still-open`) and has no case for an obligation with an
-anchored window, so the evaluator's reading there is its own. Two shapes
-that say the same thing give different answers on real data. This needs a
-corpus case, and probably the sequencing reading.
+offended. The same rule in the sequencing shape left those seven alone:
+the evaluate corpus pins the open window for that shape
+(`sequencing-window-still-open`) and had no case for an obligation with an
+anchored window. Two shapes that say the same thing gave different answers
+on real data.
 
-Read with both corrections, the constraint has one offender: the
-per-request resolver fix of 2026-09-26, never assessed.
+**Decided on 2026-12-29.** Both readings changed in the evaluator: the
+window of `within … after` includes the anchor's date, and an obligation
+with such a window does not offend while the window is open. The cases are
+`sequencing-event-on-the-anchor-date` and
+`obligation-anchored-window-still-open` in
+[`conformance/evaluate/`](../conformance/evaluate/), accepted into the
+corpus the same day. No existing evaluate case changed its answer.
+
+**The one that remains.** The per-request resolver fix of 2026-09-26 was
+assessed on 2026-12-29, 94 days after it was made, so it offends as late.
+The assessment has no verdict: the fix is in place and the three names
+serve their own service, and the condition it guards against, an upstream
+recreated under a running proxy, has not happened since. A fix can be
+assessed and still not be tested.
 
 ## 3. `closed-in-time`
 
-The first investigation was opened on 2026-09-25 and is still open, with
-two questions unanswered. The other three were opened in the last four
-days. The hand check reported this constraint satisfied. It is a real
-deficiency of the investigation, and also a sign that "open" is covering
-two states: being worked on, and finished except for questions nobody
-expects to answer.
+The first investigation was opened on 2026-09-25 and is still open. The
+other three were opened in the last four days. The hand check reported
+this constraint satisfied. It is a real deficiency of the investigation.
+
+Its last two unanswered questions were answered on 2026-12-29, from the
+scanner's source and from commit history. With all five answered, what keeps it open is that nobody has closed
+it. That is a third state beside "being worked on" and "finished except
+for questions nobody expects to answer", and `status: open` covers all
+three.
 
 ## 4. A recurrence, written down as it happened
 
@@ -177,10 +188,11 @@ missing, as it is for every general sentence here (findings §5).
 
 ## 7. Next
 
-1. Add an evaluate case for an obligation with an anchored window that is
-   still open, and decide the reading.
-2. Decide same-day: "on or after" for dates, or wait for time of day.
-3. Assess the resolver fix of 2026-09-26, or record why it cannot be.
+1. Done on 2026-12-29: both readings decided and implemented (§2), and
+   their cases are in the corpus.
+2. Implement `overdue`, accepted into the corpus the same day and not yet
+   in the evaluator: it tells an offender whose event has not come from
+   one whose event came late.
+3. Done: the resolver fix is assessed, without a verdict (§2).
 4. Read the prune of 2026-12-30 for whether the label filter holds.
-5. Split "open" for an investigation, or close the first one with its
-   questions marked as not expected to be answered.
+5. Close the first investigation, or say what it is waiting for (§3).

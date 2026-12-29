@@ -230,6 +230,9 @@ def test_evaluate_world_uses_the_lexicon(case):
         for off in o.get("offenders", []):
             assert off in ids, f"offender {off} is not in the world"
         assert o.get("offenders", []) == sorted(o.get("offenders", [])), "offenders are sorted"
+        if "overdue" in o:
+            assert o["overdue"] and o["overdue"] == sorted(o["overdue"]), "absent when nobody is overdue"
+            assert set(o["overdue"]) <= set(o["offenders"]), "the overdue are offenders"
 
 
 @pytest.mark.parametrize("case", cases("evaluate"))
@@ -499,3 +502,4 @@ def test_hooks_module_is_the_contract():
     hook = lambda s, w, c: []  # noqa: E731
     hook.dated = True
     assert hooks.dated(hook)
+

@@ -1,0 +1,45 @@
+{
+  "lexicon": "museum",
+  "as_of": "2026-06-01",
+  "note": "l1 was returned on its due date. Dates are the finest unit, so the event cannot be shown to precede the anchor, and the window includes the anchor's date. l2, returned the day before, is outside it. The same holds for the obligation form.",
+  "sentences": [
+    "$Return$ must occur within #14 days# after $Due Date$.",
+    "Every $loan$ must @be returned@ within #14 days# after $Due Date$."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "l1",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-05-01"
+        }
+      },
+      {
+        "id": "l2",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-04-30"
+        }
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "sentence": 0,
+      "outcome": "violated",
+      "offenders": [
+        "l2"
+      ]
+    },
+    {
+      "sentence": 1,
+      "outcome": "violated",
+      "offenders": [
+        "l2"
+      ]
+    }
+  ]
+}

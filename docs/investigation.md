@@ -182,7 +182,8 @@ In brief; the two linked documents have the detail.
 - **No new sentence was needed to record them.** 399 records, 29 of
   them hypotheses, on the unmodified language; 461 and 35 with the
   fourth incident below, 481 with the recurrence of 2026-12-27
-  ([investigation-outcomes.md](investigation-outcomes.md) §4).
+  ([investigation-outcomes.md](investigation-outcomes.md) §4), and 492
+  with the loop of 2026-10-24 established and the deploy fix recorded.
 - **Incidents recur**, and recording each recurrence separately changed the
   causal picture.
 - **Fixes cause incidents.** Five validated claims across all three have

@@ -277,8 +277,12 @@ loop, and the old rule made it look like noise.
 container shows 174 restarts in about three hours on the evening of
 2026-10-24. The report calls 10-22 to 10-27 free of errors. The
 restart-loop alert, live for two days by then, fired for it. Its logs have
-expired, so whether it was the same failure is an open question. If it
-was, the observer fix held 1.9 days, not the 5.6 its assessment records.
+expired, so whether it was the same failure was an open question. It was:
+the hourly log digests of that evening survive, and their error samples
+show the database refusing allocations with the error of the other
+occurrences, 1.57 GiB tracked against 263 MiB resident (read on
+2026-12-29). The observer fix held 1.9 days, not the 5.6 its assessment
+records. What ended the loop at 21:14 is not recorded.
 
 **What else the replay showed.**
 
@@ -417,7 +421,8 @@ fit there unchanged.
 is the same host from 09-01 to 12-27. Four cleanup regimes are four
 records, each in force from its first full day. Two sentences are
 conditions on the cleanup job and two are outcomes: disk use at most 85 %
-per day, reclaimable space at most 20 GB per day.
+per day, reclaimable space at most 20 GB per day. A fifth sentence is
+the last one again with 40 GB, a second candidate for the same detector.
 
 A hypothesis names a condition, an outcome and a kind, and its reading
 follows from the two histories. An *onset* is the first day of a violated
@@ -440,6 +445,7 @@ interval of the outcome.
 | Detector | Onsets | Announced | Lead, days | Spells | False | Days in alarm |
 |---|---|---|---|---|---|---|
 | reclaimable space above 20 GB, for disk use | 3 | 3 | 3, 5, 0 | 8 | 6 | 57 of 102 |
+| reclaimable space above 40 GB, for disk use | 3 | 3 | 2, 4, 0 | 5 | 3 | 21 of 102 |
 
 What it showed:
 
@@ -456,6 +462,25 @@ What it showed:
   onset was announced, two of them days ahead. Six of its eight spells
   were followed by nothing, and it was above its bound on 57 of 102 days.
   The alert that went untaken on 11-24 reports this measure.
+- **Two candidates compared on one history.** At 40 GB the detector
+  announces the same three onsets, has three false alarms where 20 GB has
+  six, and is in alarm on 21 days where 20 GB is on 57. Daily peaks give
+  the last onset a lead of 0 at either bound. The ten-minute series,
+  which this format does not carry, gives the lead in hours:
+
+  | Bound | Lead, hours | Spells | False | Hours in alarm |
+  |---|---|---|---|---|
+  | 20 GB | 65, 105, 9.5 | 13 | 11 | 1102 |
+  | 30 GB | 65, 105, 9.3 | 11 | 9 | 473 |
+  | 40 GB | 65, 104, 9.2 | 5 | 3 | 394 |
+  | 50 GB | 56, 95, 7.0 | 6 | 4 | 287 |
+  | 60 GB | 7, 31, 4.2 | 7 | 4 | 178 |
+
+  From 20 to 40 GB the shortest lead loses 18 minutes and eight false
+  alarms go. Above 40 GB the lead falls and the false alarms do not. The
+  profile's bound is now 40 GB. All six of the 20 GB bound's false alarms
+  since the per-build cleanup peaked below 24 GB; at 40 GB there are none
+  in that time.
 - **An occurrence the report does not have.** Disk use peaked above 85 %
   on 09-25, 09-27 and 09-28, with reclaimable space above 57 GB from
   09-23 to 10-02. The report's third occurrence, on 10-07, is the end of
@@ -554,19 +579,24 @@ hypothesis about this incident, like the other 25.
 ## 8. Next
 
 1. Verify a deploy: wait for health after starting the containers and
-   fail the step otherwise. The one constraint violated in two incidents
-   with no fix decided.
+   fail the step otherwise. The one constraint violated in two incidents.
+   Written into the workflow template on 2026-12-29; it holds for a
+   project once that project's workflow is regenerated.
 2. Take alerts with the tool, so the acknowledgement constraint has a
    history. The mail has been cut and the noisy rule fixed.
-3. Raise the detector's bound or change its measure: it is in alarm on
-   57 of 102 days.
-4. Establish what the restart loop of 2026-10-24 was.
+3. Done in the profile: the detector's bound is 40 GB (§5). The live
+   alert is a projection of free space with this measure as a note, and
+   was not changed.
+4. Done: the restart loop of 2026-10-24 was the same failure (§4). What
+   ended it is open.
 5. Regenerate the nine projects without the per-build cap, after checking
    their remotes.
 6. Restrict egress, and finish the third upstream template.
 7. Repeat the hand replay with an implementation, for the constraints that
    need only the repository, and compare.
-8. Put `overdue` to the evaluate corpus's sequencing case, where the rule
-   of two is now met.
+8. Done on 2026-12-29: three cases accepted into the evaluate corpus.
+   `overdue` on a sequencing violation, an event on the anchor's date
+   counting as inside the window, and an obligation not offending while
+   its window is open.
 9. Run one two-armed experiment. The exploit against the old and the new
    image is the cheapest clean one.

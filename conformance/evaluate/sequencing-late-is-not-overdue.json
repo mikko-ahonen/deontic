@@ -1,0 +1,37 @@
+{
+  "lexicon": "museum",
+  "as_of": "2026-06-01",
+  "note": "l2 was returned after its window closed. It offends and is late, not overdue: its event has happened. The `overdue` key is absent when no offender is overdue; sequencing-within-after has one that is.",
+  "sentences": [
+    "$Return$ must occur within #14 days# after $Due Date$."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "l1",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-05-10"
+        }
+      },
+      {
+        "id": "l2",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-05-20"
+        }
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "sentence": 0,
+      "outcome": "violated",
+      "offenders": [
+        "l2"
+      ]
+    }
+  ]
+}

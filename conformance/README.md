@@ -212,6 +212,10 @@ aggregate, threshold, minimum attesters) and its keys are given per case.
 `unsupported_verb` (declared without a pattern, and no code runs in the
 corpus; `verb` names it), `unbound_parameter` (`parameter` names it) or
 `missing_value` (a metric has no value for the subject; `metric` names it).
+A violated sequencing outcome carries `overdue`: the sorted subset of
+`offenders` whose event has not happened as of the evaluation date. The other
+offenders are late: their event came outside the window. The key is absent
+when no offender is overdue.
 
 The world is the closed world. Entities are `{id, type, tags, fields}`;
 reference fields hold an entity id; dates are ISO calendar dates. Relations
@@ -226,7 +230,15 @@ no pattern is a hook verb, and the corpus supplies no code, so a constraint
 using one is `skipped` with `unsupported_verb`.
 
 Time windows are half-open: `within the last year` as of D covers
-(D − 1 year, D]. `per calendar month` is the calendar month containing D.
+(D − 1 year, D]. A window anchored on an event is closed and includes the
+anchor's date: `within D after E` is [E, E + D] and `within D before E` is
+[E − D, E], in the sequencing shape and as a window on an obligation.
+Dates are the finest unit, so an event on the anchor's date cannot be
+shown to precede it. Plain `before` and `after` are strict. An obligation
+whose window is anchored after an event does not offend for an entity
+while that entity's window is open as of the evaluation date, as a
+sequencing sentence does not; it offends once the window has closed
+without a witness. `per calendar month` is the calendar month containing D.
 `every <period>` is judged as "an occurrence exists within the last period".
 
 **The outcome rule.** An implementation that does not support a construct a

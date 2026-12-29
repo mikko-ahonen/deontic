@@ -1,0 +1,43 @@
+{
+  "lexicon": "museum",
+  "as_of": "2026-06-01",
+  "note": "The obligation form of sequencing-window-still-open. l1's fourteen days have not elapsed as of the date, so it does not offend yet. l2's have, and it does. l3 was returned inside its window.",
+  "sentences": [
+    "Every $loan$ must @be returned@ within #14 days# after $Due Date$."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "l1",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-25"
+        }
+      },
+      {
+        "id": "l2",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01"
+        }
+      },
+      {
+        "id": "l3",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-05-10"
+        }
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "sentence": 0,
+      "outcome": "violated",
+      "offenders": [
+        "l2"
+      ]
+    }
+  ]
+}

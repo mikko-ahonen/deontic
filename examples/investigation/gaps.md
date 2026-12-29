@@ -36,6 +36,8 @@ What happens: "after" is strict and both fields are dates, so the
 intervention offends. Six of 19 assessed interventions.
 Workaround: none taken; the offenders are reported and read as the rule's.
 Needs time of day, or "on or after" for dates.
+Closed on 2026-12-29: the window includes the anchor's date
+(`conformance/evaluate/sequencing-event-on-the-anchor-date.json`).
 
 **12. A deadline that has not passed.**
 Wanted: a fix made two days ago, not yet assessed, to be neither satisfied
@@ -46,6 +48,8 @@ Seven interventions.
 Workaround: none taken. The sequencing form needs an `Assessment` event the
 dictionary does not declare. The evaluate corpus has no case for an
 obligation with an open anchored window.
+Closed on 2026-12-29: the obligation does not offend while its window is
+open (`conformance/evaluate/obligation-anchored-window-still-open.json`).
 
 **13. An investigation that is finished except for its questions.**
 Wanted: "closed, with two questions nobody expects to answer".
