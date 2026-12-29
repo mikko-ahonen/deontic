@@ -7,7 +7,7 @@
       "source": "$$Applied Changes$$ contribute to $$Outcomes$$.",
       "cause": "Applied Change",
       "effect": "Outcome",
-      "instances": ["d-c-prune-ci", "m-c-recreated-wrong", "m-c-rotation-ingest", "m-c-rotation-keys", "p-c-shipping-loop"],
+      "instances": ["d-c-prune-ci", "d-c-prune-ci-2", "m-c-recreated-wrong", "m-c-rotation-ingest", "m-c-rotation-keys", "p-c-shipping-loop"],
       "counter_instances": [],
       "proposed": [],
       "investigations": ["inv-disk", "inv-ingest", "inv-miner"]
@@ -16,7 +16,7 @@
       "source": "$$Unapplied Changes$$ contribute to $$Outcomes$$.",
       "cause": "Unapplied Change",
       "effect": "Outcome",
-      "instances": ["d-c-unapplied", "p-c-env-loop"],
+      "instances": ["d-c-filter-unwritten", "d-c-unapplied", "p-c-env-loop"],
       "counter_instances": [],
       "proposed": [],
       "investigations": ["inv-disk", "inv-ingest"]
