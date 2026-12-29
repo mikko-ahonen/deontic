@@ -32,7 +32,7 @@ hand-derived outcomes.
 | `root-cause-accepted` | 4 | 4 | Same: no process owner has accepted a root cause. |
 | `root-cause-addressed` | 1 | 1 | The rule is wrong (findings §4.6): the cause was accepted, on purpose. |
 | `intervention-assessed` | 1 | 1 | Assessed late, with no verdict: §2. |
-| `closed-in-time` | 1 | 0 | A real deficiency: §3. |
+| `closed-in-time` | 1 | 0 | Closed late: §3. |
 
 The counts of the first two moved because the record changed, not because
 the evaluator reads them differently. Three claims have since been
@@ -80,15 +80,24 @@ assessed and still not be tested.
 
 ## 3. `closed-in-time`
 
-The first investigation was opened on 2026-09-25 and is still open. The
-other three were opened in the last four days. The hand check reported
-this constraint satisfied. It is a real deficiency of the investigation.
+The first investigation was opened on 2026-09-25 and closed on
+2026-12-29, 95 days later against a rule of 30. The other three were
+opened in the last four days. The hand check reported this constraint
+satisfied. It was a real deficiency of the investigation, and it stays in
+the outcome as a late closure.
 
-Its last two unanswered questions were answered on 2026-12-29, from the
-scanner's source and from commit history. With all five answered, what keeps it open is that nobody has closed
-it. That is a third state beside "being worked on" and "finished except
-for questions nobody expects to answer", and `status: open` covers all
-three.
+What kept it open was not work. Its last two unanswered questions were
+answered on 2026-12-29 from the scanner's source and from commit history,
+and the two rotations it was thought to be waiting for had been done three
+months earlier. Nobody had closed it. `status: open` covered that state
+as well as "being worked on".
+
+Until the closure the outcome named the investigation as `overdue`: its
+event had not happened. Since the closure it is an offender without that
+key, which is the distinction the key was accepted for (§7). Three fixes
+decided in the investigation are still not made. The method profile does
+not ask for them at closure: `closed-explained` asks for a root cause
+finding, and it holds.
 
 ## 4. A recurrence, written down as it happened
 
@@ -190,9 +199,10 @@ missing, as it is for every general sentence here (findings §5).
 
 1. Done on 2026-12-29: both readings decided and implemented (§2), and
    their cases are in the corpus.
-2. Implement `overdue`, accepted into the corpus the same day and not yet
-   in the evaluator: it tells an offender whose event has not come from
-   one whose event came late.
+2. Done: `overdue`, accepted into the corpus the same day, is in the
+   evaluator: it tells an offender whose event has not come from one whose
+   event came late (§3).
 3. Done: the resolver fix is assessed, without a verdict (§2).
 4. Read the prune of 2026-12-30 for whether the label filter holds.
-5. Close the first investigation, or say what it is waiting for (§3).
+5. Done: the first investigation is closed (§3). Decide whether a closed
+   investigation may leave decided fixes unmade without saying so.
