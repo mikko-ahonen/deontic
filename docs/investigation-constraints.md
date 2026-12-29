@@ -3,7 +3,8 @@
 [investigation.md](investigation.md) §4 proposes explaining an incident from
 constraints: write down what should have held, and ask what its value was
 beforehand. This is that idea tried on the three recorded incidents, first
-from their reports alone and then against recorded history.
+from their reports alone and then against recorded history, and then on a
+fourth incident that the constraints were not written from (§6).
 
 - [`examples/infra/dictionary.json`](../examples/infra/dictionary.json): a
   small infrastructure lexicon, written for this.
@@ -11,25 +12,32 @@ from their reports alone and then against recorded history.
   constraints, all formal and resolving in the strict setting. Three say
   what an incident is; 25 are conditions.
 - [`examples/infra/coverage.json`](../examples/infra/coverage.json): each of
-  the 52 causal claims, with what kind of thing its cause is.
-- 29 `hypothesis` records in
-  [`examples/investigation/incidents.json`](../examples/investigation/incidents.json).
+  the 62 causal claims, with what kind of thing its cause is.
+- 35 `hypothesis` records in
+  [`examples/investigation/incidents.json`](../examples/investigation/incidents.json):
+  29 for the three incidents, 6 for the fourth.
 - [`examples/infra/history/disk-september.json`](../examples/infra/history/disk-september.json):
   three constraints evaluated on each of twenty days (§5).
+- [`examples/infra/history/disk-cleanup-autumn.json`](../examples/infra/history/disk-cleanup-autumn.json):
+  four constraints on each of 118 days, and four hypotheses read from
+  pairs of their histories (§5).
 
 **Limits.** Every constraint here was written after the incident it is
-cited for, by the same reader who recorded the incident. No constraint was
+cited for, by the same reader who recorded the incident. The fourth
+incident is the exception, and §1 to §4 do not count it. No constraint was
 evaluated by an implementation. 25 of the 29 hypotheses were replayed by
 hand against the alerting service's state history, the metric store, and
 the history of the infrastructure, template and project repositories; the
 other four have nothing to replay against. A replay checks the constraint's
 value in the window. It does not test the theory that the value mattered.
-The two claims added after the replay are the recorder's own and nobody has
-judged them.
+The three claims that an unattended alert contributed to an outcome were
+proposed by the recorder and validated by the investigation lead on
+2026-12-29. They are the only claims in the record validated in review;
+the rest carry the standing the reports gave them.
 
 ## 1. Coverage
 
-What the cause of each claim is:
+What the cause of each claim of the three incidents is:
 
 | Class | Claims | Of the 42 validated |
 |---|---|---|
@@ -203,8 +211,8 @@ The disk peaked at 85.3 % six and a half hours into the firing.
 
 That is a constraint neither report states, violated in both: *every alert
 firing must be acknowledged within an hour*. It is the 28th constraint, and
-the two claims that an unattended alert contributed to an outcome are in
-the record as proposed and unjudged.
+the two claims that an unattended alert contributed to an outcome were
+proposed here and validated by the investigation lead on 2026-12-29.
 
 **Why the alerts went unattended.**
 
@@ -373,19 +381,164 @@ reading is already `skipped` with `missing_value`.
   09-17, fourteen days late, and the first history stays violated to the
   end: late is late. That is right for an audit and useless for a cause.
   A hypothesis needs the days the change was outstanding, 09-05 to 09-16.
-  Two ways to get them: write the condition as a state ("no change is
-  unapplied"), or have a sequencing violation say whether its offender is
-  overdue or merely late. The second needs no new sentence and is the one
-  to try.
-- **A metric with no window never recovers either.** The profile's
-  constraint has no `per day`. As of any date after 09-02 its highest
-  reading is the one from 09-04. Constraints meant for histories need a
-  window, and the profile's two metric constraints lack one.
+  Decided, and in the case: see "Overdue and late" below.
+- **A metric with no window never recovers either.** Without `per day`,
+  as of any date after 09-02 the highest reading is the one from 09-04.
+  Constraints meant for histories need a window. The profile's two metric
+  constraints now have one.
 - **Dates are too coarse here too.** The alert-rules change of the
   ingestion incident was applied 29 and a half hours after its commit, on
   the next calendar day. By dates it is satisfied.
 
-## 6. What this needs from the language
+### Overdue and late
+
+A violated interval of a sequencing sentence may carry `overdue`: those of
+its offenders for which the required event has not happened as of the
+date. The other offenders are late: the event happened, outside the
+window. Nothing else changes. Offenders are who they were, and the
+sentence stays violated.
+
+| Every change applied within a day of its commit | |
+|---|---|
+| 09-01 to 09-04 | satisfied |
+| 09-05 to 09-16 | violated, the change overdue |
+| 09-17 to 09-20 | violated, the change late |
+
+The interval splits where the answer changes, by the rule that already
+merges equal neighbours. An offender goes from overdue to late once and
+never back. A hypothesis reads the overdue days; an audit reads all of
+them. The evaluate corpus has the same pair in one case, a loan returned
+late and a loan never returned, and cannot tell them apart; the key would
+fit there unchanged.
+
+### A hypothesis read from two histories
+
+[`disk-cleanup-autumn.json`](../examples/infra/history/disk-cleanup-autumn.json)
+is the same host from 09-01 to 12-27. Four cleanup regimes are four
+records, each in force from its first full day. Two sentences are
+conditions on the cleanup job and two are outcomes: disk use at most 85 %
+per day, reclaimable space at most 20 GB per day.
+
+A hypothesis names a condition, an outcome and a kind, and its reading
+follows from the two histories. An *onset* is the first day of a violated
+interval of the outcome.
+
+- **prevent or limit.** Count days and onsets while the condition was
+  violated and while it was satisfied. An onset while it was satisfied
+  refutes. Onsets only while it was violated, with some satisfied days to
+  compare, support. Otherwise untested.
+- **detect.** The condition is the detector. An onset on a day the
+  condition is not violated is a miss, and a miss refutes. A violated
+  spell of the condition with no onset in it is a false alarm.
+
+| Hypothesis | While violated | While satisfied | Reads |
+|---|---|---|---|
+| keeping two days limits disk use | 17 days, 1 onset | 101 days, 3 onsets | refutes |
+| a per-build bound limits disk use | 85 days, 4 onsets | 33 days, 0 onsets | supports |
+| a per-build bound limits reclaimable space | 69 days, 4 onsets | 33 days, 4 onsets | refutes |
+
+| Detector | Onsets | Announced | Lead, days | Spells | False | Days in alarm |
+|---|---|---|---|---|---|---|
+| reclaimable space above 20 GB, for disk use | 3 | 3 | 3, 5, 0 | 8 | 6 | 57 of 102 |
+
+What it showed:
+
+- **The first reading agrees with the record and the second with the
+  handler.** The record already said the two-day keep did not hold. The
+  per-build bound was recorded as effective on "no recurrence in 32
+  days"; the table says the same with its denominator: 0 onsets in 33
+  days against 4 in 85.
+- **The per-build bound does not hold the detection threshold.**
+  Reclaimable space passed 20 GB four times in the 33 days it has been in
+  force. The fix works on the outcome and not on the measure the alert
+  watches.
+- **The detector never missed and is in alarm most of the time.** Every
+  onset was announced, two of them days ahead. Six of its eight spells
+  were followed by nothing, and it was above its bound on 57 of 102 days.
+  The alert that went untaken on 11-24 reports this measure.
+- **An occurrence the report does not have.** Disk use peaked above 85 %
+  on 09-25, 09-27 and 09-28, with reclaimable space above 57 GB from
+  09-23 to 10-02. The report's third occurrence, on 10-07, is the end of
+  this one. The alert fired three times in the stretch and nothing
+  records a response. It is in the record now.
+- **Supports is weak and says so.** 33 days without an onset is the
+  evidence. The table carries the days so the reader can weigh it; the
+  word alone would not.
+- **Day granularity needs a convention.** A fix applied at 22:44 and a
+  peak at 18:30 share a date. "In force from the first full day" puts the
+  onset under the old regime, which is what happened. Time of day would
+  remove the convention.
+- **Getting the daily peak right mattered.** A maximum over a day taken
+  at one sample per day is not a maximum. The first fetch for this case
+  did that and found no violation on 11-24.
+
+## 6. A fourth incident, not written from
+
+On 2026-11-20 a web container on the app host began restarting after a
+deploy and did not serve for 56 hours. Nobody recorded it. It was found on
+2026-12-27 in the alert history, as 104 of one rule's 111 firings. It is
+the first incident judged against constraints that existed before anyone
+looked at it, so it is a fairer test than the other three. It is also one
+incident, read by the same reader.
+
+What happened, from the alert history, the digest history, the restart
+counter, two CI runs and two commits: a commit replaced the framework's
+user model. Its message says it needs a fresh database and is "not for
+deploy until the prod DB is reset". It reached the branch that deploys.
+The migration failed against the existing history at every start, about
+5,900 times. Two days later the database was emptied and the same code
+redeployed.
+
+**The constraints that were there.** Six of the 28 apply.
+
+| Constraint | Kind | Value | What it shows |
+|---|---|---|---|
+| an application is verified | prevent | violated | The deploy step reported success while the container was restarting. It does the same today. |
+| a firing is acknowledged within an hour | limit | violated | Fired ten minutes in; restarts stopped 55 hours later. No record of anyone taking it or leaving it. |
+| restart counts are exported | detect | satisfied | The rule on it was pending 100 seconds after the deploy. |
+| logs are shipped | detect | satisfied | The first hourly digest quoted the exception. |
+| services have a healthcheck | detect | satisfied | The unhealthy alert fired 13 minutes in. |
+| alert rules are loaded | detect | satisfied | Both rules have transitions that day. |
+
+- **Detection held, and worked.** All four detection constraints were
+  satisfied and three signals arrived within 13 minutes. In October the
+  same kind of loop ran for five days before a user reported it. All four
+  constraints are that incident's fixes. Here they are seen holding at a
+  later incident, on another service, with nobody arranging it.
+- **The two that were violated are the two already cited by other
+  incidents.** Unverified applications: the ingestion incident. Untaken
+  alerts: the miner and the disk. Neither had been fixed.
+- **Detection was not the problem; nothing after it was.** 56 hours is
+  response time. The record cannot say whether the loop was seen and left
+  on purpose. An acknowledgement that says "seen, leaving it" would have
+  answered that, and ended the mail.
+
+**What the constraints did not have.** Of the seven causal claims, two
+are a constraint's value, one is the trigger, one is a mechanism and one
+is a design nobody proposes to forbid: every push deploys. Two are
+conditions someone would forbid that no constraint covers:
+
+- no migration is run against the production schema history before a
+  deploy;
+- one loop produced a hundred firings.
+
+Two of seven is the first measure of what a profile written from three
+incidents misses on a fourth. The second was fixed the day it was found.
+Neither is added to the profile here: a constraint written now is a
+hypothesis about this incident, like the other 25.
+
+**What it adds to the method.**
+
+- An incident nobody recorded is recoverable five weeks later from four
+  stores: alert transitions, digest history, a metric, and the
+  repositories. Container logs were past retention; the exception text
+  survives only because a digest quoted it.
+- A commit message is a record, and here it predicted the incident. No
+  machine reads it.
+- All seven claims are the recorder's own. The lead validated one, the
+  untaken alert, on 2026-12-29; six are unjudged.
+
+## 7. What this needs from the language
 
 - **Time of day.** Three leads are recorded as 0 days. The acknowledgement
   constraint is written with `#1 hour#` and has only dates to compare.
@@ -398,17 +551,22 @@ reading is already `skipped` with `missing_value`.
   fields filled by hand. They are one constraint evaluated over a range of
   dates.
 
-## 7. Next
+## 8. Next
 
-1. Take alerts with the new tool, so the acknowledgement constraint has
-   a history. Cut the mail: fewer repeats, and the one noisy rule fixed.
-2. Establish what the restart loop of 2026-10-24 was.
-3. Regenerate the nine projects without the per-build cap, after checking
+1. Verify a deploy: wait for health after starting the containers and
+   fail the step otherwise. The one constraint violated in two incidents
+   with no fix decided.
+2. Take alerts with the tool, so the acknowledgement constraint has a
+   history. The mail has been cut and the noisy rule fixed.
+3. Raise the detector's bound or change its measure: it is in alarm on
+   57 of 102 days.
+4. Establish what the restart loop of 2026-10-24 was.
+5. Regenerate the nine projects without the per-build cap, after checking
    their remotes.
-4. Restrict egress, and finish the third upstream template.
-5. Repeat the hand replay with an implementation, for the constraints that
+6. Restrict egress, and finish the third upstream template.
+7. Repeat the hand replay with an implementation, for the constraints that
    need only the repository, and compare.
-6. Add `per day` to the profile's two metric constraints, and try the
-   overdue-or-late distinction on the sequencing constraint.
-7. Run one two-armed experiment. The exploit against the old and the new
+8. Put `overdue` to the evaluate corpus's sequencing case, where the rule
+   of two is now met.
+9. Run one two-armed experiment. The exploit against the old and the new
    image is the cheapest clean one.

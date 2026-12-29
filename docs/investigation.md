@@ -180,7 +180,9 @@ violation is the thing to explain. The rest are conditions.
 In brief; the two linked documents have the detail.
 
 - **No new sentence was needed to record them.** 399 records, 29 of
-  them hypotheses, on the unmodified language.
+  them hypotheses, on the unmodified language; 461 and 35 with the
+  fourth incident below, 481 with the recurrence of 2026-12-27
+  ([investigation-outcomes.md](investigation-outcomes.md) §4).
 - **Incidents recur**, and recording each recurrence separately changed the
   causal picture.
 - **Fixes cause incidents.** Five validated claims across all three have
@@ -201,6 +203,11 @@ In brief; the two linked documents have the detail.
 - **A replay settles a value, not a theory.** Twenty hypotheses are
   untested by any fix or experiment, fifteen of them with a confirmed
   value.
+- **A fourth incident, found later in the alert history, was judged
+  against the constraints as they stood.** Detection constraints put in
+  force after one incident held at this one, and it was detected in
+  minutes. The two constraints it violated were already cited by the
+  others and unfixed. Two of its seven causes had no constraint.
 
 ## 7. What the language cannot say
 
@@ -236,12 +243,16 @@ derived from a record of what was done, or observed. The two can disagree,
 and where they do is a finding: twice in three incidents a change was in
 the repository and not on the host.
 
-One case exists:
+Two cases exist:
 [`disk-september.json`](../examples/infra/history/disk-september.json),
-three constraints on each of twenty days. It needed one new rule, that a
-record may say when it is in force, and no new outcome value. It also
-showed that a constraint over events, once violated, stays violated, so a
-hypothesis needs to know when an offender was still outstanding
+three constraints on each of twenty days, and
+[`disk-cleanup-autumn.json`](../examples/infra/history/disk-cleanup-autumn.json),
+four constraints on each of 118. They needed one new rule, that a record
+may say when it is in force, and no new outcome value. A constraint over
+events, once violated, stays violated, so a violated interval may say
+which offenders are still overdue. A hypothesis is then read from two
+histories: onsets of the outcome while the condition was violated against
+onsets while it held, and for a detector its misses and false alarms
 ([investigation-constraints.md](investigation-constraints.md) §5).
 
 **A hypothesis is judged from two histories.** Given the condition's
@@ -293,13 +304,15 @@ between compliance and investigation, closed.
 
 1. Done: the investigation dictionary and method profile, a constructed
    example, three real incidents, their causes as constraints, a replay
-   by hand of every hypothesis that has a history, and one outcome history.
+   by hand of every hypothesis that has a history, a fourth incident judged
+   against the constraints as they stood, and two outcome histories with
+   hypotheses read from them.
 2. Repeat that replay with an implementation, for the constraints that
    need only the repository as of each incident.
 3. A record of operations with times and post-checks, as a source of
    history.
-4. The sibling's next case: a hypothesis judged from two histories, once
-   a violation can say whether its offender is still outstanding.
+4. The sibling as a format of its own: a schema for history cases, and
+   `overdue` in the evaluate corpus.
 5. Core changes where the rule of two is met: time of day first.
 
 **The goal is shared, machine-readable organizational knowledge connecting

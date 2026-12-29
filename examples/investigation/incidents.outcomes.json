@@ -1,0 +1,32 @@
+{
+  "note": "Computed, not hand-derived: dev/evaluate-example.py of the evaluator named below. Stale when world_sha256 or as_of no longer match the case.",
+  "case": "incidents.json",
+  "profile": "investigation-method 2.2",
+  "as_of": "2026-12-29",
+  "world_sha256": "17c2c32ff2c9e8f8e1fc6a51e0a980d8555d77442390d1b4789a21d8d36a4674",
+  "evaluator": "deontic-engine 02c06fa",
+  "outcomes": [
+    {"constraint": "occurrence-evidenced", "outcome": "satisfied", "offenders": []},
+    {"constraint": "ruled-out-refuted", "outcome": "satisfied", "offenders": []},
+    {"constraint": "validated-supported", "outcome": "satisfied", "offenders": []},
+    {"constraint": "rejected-refuted", "outcome": "satisfied", "offenders": []},
+    {"constraint": "evaluation-outcome-pinned", "outcome": "satisfied", "offenders": []},
+    {"constraint": "validated-attested", "outcome": "violated", "offenders": ["d-c-age", "d-c-burst-1", "d-c-burst-2", "d-c-bust", "d-c-daily", "d-c-elsewhere", "d-c-images", "d-c-local-ci", "d-c-prune-ci", "d-c-starved", "d-c-unapplied", "d-c-unattended", "d-c-weekly", "m-c-behind", "m-c-egress", "m-c-exposed", "m-c-hash-keys", "m-c-mined", "m-c-recreated-wrong", "m-c-rotation-ingest", "m-c-rotation-keys", "m-c-shared-ingest", "m-c-static-wrong", "m-c-unattended", "m-c-vulnerable", "p-c-cap-1", "p-c-cap-2", "p-c-cap-3", "p-c-display", "p-c-drift-3", "p-c-env-loop", "p-c-no-logs", "p-c-observer-1", "p-c-observer-2", "p-c-pinned", "p-c-refused-1", "p-c-refused-2", "p-c-refused-3", "p-c-shipping-loop", "p-c-stays-up", "p-c-supervisor-1", "p-c-supervisor-2", "p-c-unapplied", "p-c-unwatched", "r-c-unattended"]},
+    {"constraint": "rejected-attested", "outcome": "violated", "offenders": ["d-c-threshold", "m-c-attacker-keys", "m-c-threshold", "p-c-dictionary", "p-c-import", "p-c-oom", "p-c-rotation-dictionary"]},
+    {"constraint": "root-cause-accepted", "outcome": "violated", "offenders": ["d-c-bust", "m-c-vulnerable", "p-c-drift-3", "p-c-observer-2"]},
+    {"constraint": "machine-claim-judged", "outcome": "satisfied", "offenders": []},
+    {"constraint": "claim-has-standing", "outcome": "satisfied", "offenders": []},
+    {"constraint": "standing-unambiguous", "outcome": "satisfied", "offenders": []},
+    {"constraint": "validated-not-superseded", "outcome": "satisfied", "offenders": []},
+    {"constraint": "no-self-cause", "outcome": "satisfied", "offenders": []},
+    {"constraint": "link-has-target", "outcome": "satisfied", "offenders": []},
+    {"constraint": "link-has-one-target", "outcome": "satisfied", "offenders": []},
+    {"constraint": "closed-explained", "outcome": "satisfied", "offenders": []},
+    {"constraint": "root-cause-addressed", "outcome": "violated", "offenders": ["d-c-bust"]},
+    {"constraint": "intervention-assessed", "outcome": "violated", "offenders": ["d-i-digest-limited", "d-i-keep-label", "d-i-one-firing-per-episode", "d-i-remedy-verbatim", "m-i-block", "m-i-kill", "m-i-repeat-four-hours", "m-i-resolver", "m-i-upgrade", "p-i-alerting", "p-i-reload", "p-i-render-env", "r-i-reset"]},
+    {"constraint": "closed-in-time", "outcome": "violated", "offenders": ["inv-miner"]},
+    {"constraint": "tested-hypothesis-names-its-test", "outcome": "satisfied", "offenders": []},
+    {"constraint": "excluded-hypothesis-untested", "outcome": "satisfied", "offenders": []},
+    {"constraint": "replay-has-result", "outcome": "satisfied", "offenders": []}
+  ]
+}

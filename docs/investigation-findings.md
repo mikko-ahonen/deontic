@@ -29,8 +29,8 @@ omit, and answered four of the open questions.
 script that hard-codes the 19 constraints the profile then had, not by a
 conformant evaluator, so the case file carries no outcomes. The profile
 has since gained two constraints about hypotheses; see
-[investigation-constraints.md](investigation-constraints.md). Nobody has validated any claim as an
-investigation lead: the record holds the standing the reports give and the
+[investigation-constraints.md](investigation-constraints.md). When this was written nobody had validated any claim as an
+investigation lead (three have been since, on 2026-12-29): the record holds the standing the reports give and the
 judgements of whoever handled each incident at the time. The recording is
 selective; not every row of the reports' timelines became an occurrence.
 
@@ -271,7 +271,8 @@ Against [investigation.md](investigation.md) §6:
 
 ## 8. Next
 
-1. Run the profile through the real evaluator and compare with §2.
+1. Run the profile through the real evaluator and compare with §2. Done
+   on 2026-12-29: [investigation-outcomes.md](investigation-outcomes.md).
 2. Validate, or reject, the 49 claims tagged validated or rejected, which
    have a handler's judgement at most.
    That also tests gap 2.

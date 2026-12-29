@@ -169,9 +169,9 @@ def test_hypotheses_name_constraints_of_the_infra_profile():
         assert ("lead days" in h) <= ("since" in h)
 
 
-# --- outcome history: a proposed format, one case ----------------------------------------
+# --- outcome history: a proposed format, two cases ---------------------------------------
 
-HISTORY = json.loads((ROOT / "examples" / "infra" / "history" / "disk-september.json").read_text())
+HISTORIES = {p.name: json.loads(p.read_text()) for p in sorted((ROOT / "examples" / "infra" / "history").glob("*.json"))}
 
 
 def test_history_case_sentences_resolve_and_use_the_dictionary():
@@ -179,26 +179,111 @@ def test_history_case_sentences_resolve_and_use_the_dictionary():
     scope = Scope()
     for s in INFRA_DICTIONARY["definitions"]:
         deontic.resolve(deontic.parse(s, strictness="strict"), lexicon, scope, strictness="strict")
-    for s in HISTORY["sentences"]:
-        deontic.resolve(deontic.parse(s, strictness="strict"), lexicon, scope, strictness="strict")
-    for entity in HISTORY["world"]["entities"]:
-        declared = INFRA_DICTIONARY["types"][entity["type"]]["fields"]
-        assert set(entity["fields"]) <= set(declared), entity["id"]
-        assert set(entity) <= {"id", "type", "tags", "fields", "from", "until"}
+    assert len(HISTORIES) == 2
+    for case in HISTORIES.values():
+        for s in case["sentences"]:
+            deontic.resolve(deontic.parse(s, strictness="strict"), lexicon, scope, strictness="strict")
+        for entity in case["world"]["entities"]:
+            declared = INFRA_DICTIONARY["types"][entity["type"]]["fields"]
+            assert set(entity["fields"]) <= set(declared), entity["id"]
+            assert set(entity) <= {"id", "type", "tags", "fields", "from", "until"}
 
 
 def test_history_intervals_tile_the_range_and_do_not_repeat():
     from datetime import date, timedelta
-    assert [h["sentence"] for h in HISTORY["history"]] == list(range(len(HISTORY["sentences"])))
-    for h in HISTORY["history"]:
-        expected = date.fromisoformat(HISTORY["from"])
-        previous = None
+    for case in HISTORIES.values():
+        assert [h["sentence"] for h in case["history"]] == list(range(len(case["sentences"])))
+        for h in case["history"]:
+            expected = date.fromisoformat(case["from"])
+            previous = None
+            for interval in h["intervals"]:
+                assert date.fromisoformat(interval["from"]) == expected
+                assert interval["from"] <= interval["to"]
+                assert interval["outcome"] in ("satisfied", "violated", "skipped")
+                rest = {k: v for k, v in interval.items() if k not in ("from", "to")}
+                assert rest != previous, "equal neighbours are one interval"
+                previous = rest
+                expected = date.fromisoformat(interval["to"]) + timedelta(days=1)
+            assert expected == date.fromisoformat(case["to"]) + timedelta(days=1)
+
+
+def test_history_overdue_offenders_are_offenders_and_late_ones_stay_late():
+    seen = False
+    for case in HISTORIES.values():
+        for h in case["history"]:
+            late, was_overdue = set(), set()
+            for interval in h["intervals"]:
+                offenders, overdue = set(interval.get("offenders", [])), set(interval.get("overdue", []))
+                assert overdue <= offenders
+                # The event cannot un-happen: an offender that was overdue and no longer is has
+                # become late. It is never overdue again, and it stays an offender. Late is late.
+                late |= was_overdue - overdue
+                assert not (overdue & late)
+                assert late <= offenders
+                was_overdue = overdue
+                seen = seen or bool(overdue)
+    assert seen
+
+
+def _days(case):
+    """Per sentence, the answer on each day of the range: 'satisfied', 'violated' or 'skipped'."""
+    from datetime import date, timedelta
+    out = []
+    for h in case["history"]:
+        row = []
         for interval in h["intervals"]:
-            assert date.fromisoformat(interval["from"]) == expected
-            assert interval["from"] <= interval["to"]
-            assert interval["outcome"] in ("satisfied", "violated", "skipped")
-            rest = {k: v for k, v in interval.items() if k not in ("from", "to")}
-            assert rest != previous, "equal neighbours are one interval"
-            previous = rest
-            expected = date.fromisoformat(interval["to"]) + timedelta(days=1)
-        assert expected == date.fromisoformat(HISTORY["to"]) + timedelta(days=1)
+            n = (date.fromisoformat(interval["to"]) - date.fromisoformat(interval["from"])).days + 1
+            row += [interval["outcome"]] * n
+        out.append(row)
+    return out
+
+
+def _onsets(row):
+    return [n for n in range(1, len(row)) if row[n] == "violated" and row[n - 1] != "violated"]
+
+
+def test_history_hypotheses_follow_from_the_two_histories_they_name():
+    case = HISTORIES["disk-cleanup-autumn.json"]
+    days = _days(case)
+    assert {h["kind"] for h in case["hypotheses"]} == {"limit", "detect"}
+    for h in case["hypotheses"]:
+        condition, outcome = days[h["condition"]], days[h["outcome"]]
+        onsets = _onsets(outcome)
+        if h["kind"] == "limit":
+            table = {"violated": {"days": 0, "onsets": 0}, "satisfied": {"days": 0, "onsets": 0}}
+            unknown = 0
+            for n, (c, o) in enumerate(zip(condition, outcome)):
+                if "skipped" in (c, o):
+                    unknown += 1
+                    continue
+                table[c]["days"] += 1
+                table[c]["onsets"] += n in onsets
+            assert h["while condition violated"] == table["violated"]
+            assert h["while condition satisfied"] == table["satisfied"]
+            assert h["unknown days"] == unknown
+            reading = ("refutes" if table["satisfied"]["onsets"]
+                       else "supports" if table["violated"]["onsets"] and table["satisfied"]["days"] else "untested")
+        else:
+            known = [n for n in onsets if condition[n] != "skipped"]
+            announced = [n for n in known if condition[n] == "violated"]
+            assert (h["onsets"], h["announced"], h["missed"]) == (len(known), len(announced), len(known) - len(announced))
+            alarms = [(a, b) for a, b in _runs(condition) ]
+            false = [(a, b) for a, b in alarms if not any(a <= n <= b for n in onsets)]
+            assert (h["alarms"], h["false alarms"]) == (len(alarms), len(false))
+            assert h["days in alarm"] == condition.count("violated")
+            assert h["days known"] == len(condition) - condition.count("skipped")
+            assert len(h["lead days"]) == len(announced)
+            reading = "refutes" if len(known) > len(announced) else "supports" if announced else "untested"
+        assert h["reading"] == reading
+
+
+def _runs(row):
+    """Maximal runs of 'violated' as (first, last) day indexes."""
+    runs, start = [], None
+    for n, v in enumerate(row + ["end"]):
+        if v == "violated" and start is None:
+            start = n
+        elif v != "violated" and start is not None:
+            runs.append((start, n - 1))
+            start = None
+    return runs

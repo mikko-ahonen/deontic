@@ -43,10 +43,10 @@
       "source": "$$Unattended Alerts$$ contribute to $$Outcomes$$.",
       "cause": "Unattended Alert",
       "effect": "Outcome",
-      "instances": [],
+      "instances": ["d-c-unattended", "m-c-unattended", "r-c-unattended"],
       "counter_instances": [],
-      "proposed": ["d-c-unattended", "m-c-unattended"],
-      "investigations": []
+      "proposed": [],
+      "investigations": ["inv-disk", "inv-miner", "inv-restart-loop"]
     }
   ]
 }

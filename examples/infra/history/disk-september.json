@@ -254,6 +254,17 @@
         },
         {
           "from": "2026-09-05",
+          "to": "2026-09-16",
+          "outcome": "violated",
+          "offenders": [
+            "c1"
+          ],
+          "overdue": [
+            "c1"
+          ]
+        },
+        {
+          "from": "2026-09-17",
           "to": "2026-09-20",
           "outcome": "violated",
           "offenders": [
