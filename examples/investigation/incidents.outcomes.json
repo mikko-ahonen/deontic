@@ -3,8 +3,8 @@
   "case": "incidents.json",
   "profile": "investigation-method 2.2",
   "as_of": "2026-12-30",
-  "world_sha256": "571693fcea1f2a0e8c101c83cb7296b9cb020ddd8fcffc8b8d5425a34b56357f",
-  "evaluator": "deontic-engine 1214a35",
+  "world_sha256": "8f982e2a1ce3e0683864d3cf9bcc47a9258080852a4231aebce6ed4f87c997e7",
+  "evaluator": "deontic-engine 6c45c41",
   "outcomes": [
     {"constraint": "occurrence-evidenced", "outcome": "satisfied", "offenders": []},
     {"constraint": "ruled-out-refuted", "outcome": "satisfied", "offenders": []},

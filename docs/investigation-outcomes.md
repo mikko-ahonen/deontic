@@ -21,7 +21,7 @@ result of a throwaway check; §1 here replaces it.
 
 ## 1. Outcomes
 
-18 of 22 constraints are satisfied, on 492 records as of 2026-12-30. It was
+18 of 22 constraints are satisfied, on 493 records as of 2026-12-30. It was
 16 of 22 a day earlier: the table shows that state, and §8 what changed it.
 The constructed case `onboarding-217.json` evaluates to exactly its
 hand-derived outcomes.
