@@ -1,0 +1,48 @@
+{
+  "lexicon": "museum",
+  "as_of": "2026-06-01",
+  "note": "The obligation form of sequencing-within-after, with the same answer. l2 was returned after its window closed: it offends and is late. l3 has no return as of the date: it offends and is overdue. The key reads the verb's witnesses the way the sequencing shape reads its event.",
+  "sentences": [
+    "Every $loan$ must @be returned@ within #14 days# after $Due Date$."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "l1",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-05-10"
+        }
+      },
+      {
+        "id": "l2",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01",
+          "returned on": "2026-05-20"
+        }
+      },
+      {
+        "id": "l3",
+        "type": "loan",
+        "fields": {
+          "due on": "2026-05-01"
+        }
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "sentence": 0,
+      "outcome": "violated",
+      "offenders": [
+        "l2",
+        "l3"
+      ],
+      "overdue": [
+        "l3"
+      ]
+    }
+  ]
+}

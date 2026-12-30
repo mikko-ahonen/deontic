@@ -1,0 +1,89 @@
+{
+  "lexicon": "museum",
+  "from": "2026-07-01",
+  "to": "2026-07-20",
+  "note": "g1 was inspected on 01-10. `within the last #6 months#` as of D is (D - 6 months, D], so the inspection falls out of the window on 07-10 with no record changing; a second inspection on 07-15 ends that. g2 is never inspected and is in force until 07-12: `until` is the first date a record is not in force. The interval splits where the offenders change.",
+  "sentences": [
+    "Every $gallery$ tagged public must @be inspected@ within the last #6 months#."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "g1",
+        "type": "gallery",
+        "tags": [
+          "public"
+        ],
+        "fields": {
+          "name": "Main"
+        }
+      },
+      {
+        "id": "g2",
+        "type": "gallery",
+        "tags": [
+          "public"
+        ],
+        "until": "2026-07-12",
+        "fields": {
+          "name": "Annex"
+        }
+      },
+      {
+        "id": "i1",
+        "type": "inspection",
+        "from": "2026-01-10",
+        "fields": {
+          "gallery": "g1",
+          "inspected on": "2026-01-10"
+        }
+      },
+      {
+        "id": "i2",
+        "type": "inspection",
+        "from": "2026-07-15",
+        "fields": {
+          "gallery": "g1",
+          "inspected on": "2026-07-15"
+        }
+      }
+    ]
+  },
+  "history": [
+    {
+      "sentence": 0,
+      "intervals": [
+        {
+          "from": "2026-07-01",
+          "to": "2026-07-09",
+          "outcome": "violated",
+          "offenders": [
+            "g2"
+          ]
+        },
+        {
+          "from": "2026-07-10",
+          "to": "2026-07-11",
+          "outcome": "violated",
+          "offenders": [
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "from": "2026-07-12",
+          "to": "2026-07-14",
+          "outcome": "violated",
+          "offenders": [
+            "g1"
+          ]
+        },
+        {
+          "from": "2026-07-15",
+          "to": "2026-07-20",
+          "outcome": "satisfied"
+        }
+      ]
+    }
+  ]
+}

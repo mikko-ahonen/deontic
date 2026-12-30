@@ -21,6 +21,7 @@ parse or evaluate.
       parse/*.json        source → expected AST (no lexicon needed)
       reject/*.json       source → the error it must be rejected with
       evaluate/*.json     sentences + world + evaluation date → outcomes
+      history/*.json      sentences + dated world + a range of dates → outcomes over time
 
 One JSON file per case; the file name is the case id. Files are grouped by
 prefix (`definition-`, `filter-`, `obligation-`, `existence-`, `lexical-`,
@@ -215,7 +216,10 @@ corpus; `verb` names it), `unbound_parameter` (`parameter` names it) or
 A violated sequencing outcome carries `overdue`: the sorted subset of
 `offenders` whose event has not happened as of the evaluation date. The other
 offenders are late: their event came outside the window. The key is absent
-when no offender is overdue.
+when no offender is overdue. A violated obligation whose window is anchored
+on an event carries the key by the same rule, read from the verb's
+witnesses: an offender with no qualifying witness as of the date is overdue,
+and one whose witness is dated outside the window is late.
 
 The world is the closed world. Entities are `{id, type, tags, fields}`;
 reference fields hold an entity id; dates are ISO calendar dates. Relations
@@ -247,6 +251,42 @@ where the corpus expects `violated` or `skipped` is non-conformance;
 answering `skipped` where the corpus expects `satisfied` or `violated` is
 incomplete support, which the harness reports separately. A check that
 cannot fail must not report success.
+
+### history
+
+    { "lexicon": "museum", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD",
+      "parameters": {...}, "sentences": ["...", ...],
+      "world": { "entities": [...], "attestations": [...] },
+      "history": [ { "sentence": i, "intervals": [
+          { "from": "...", "to": "...", "outcome": "...", ... }, ... ] }, ... ] }
+
+An evaluate case with a range in place of a date. It adds one rule and no
+outcome:
+
+- `from` and `to` replace `as_of`. Both dates are in the range.
+- An entity may carry `from` and `until`. It is in force on a date D when
+  `from` ≤ D < `until`; an absent `from` or `until` leaves that side
+  unbounded. **The world as of a date is the entities in force on it**,
+  without the two keys. Nothing else decides what a date sees: a record of
+  something that happened on a day is in force from that day.
+- An id may appear on more than one entity when their periods do not
+  overlap. These are the states of one record over time, such as a loan
+  before and after its return.
+- `history` replaces `outcomes`: one entry per constraint sentence, with
+  intervals that tile the range in order. An interval carries what the
+  ordinary evaluation answers as of every date in it, in the entry format
+  above without `sentence`. Neighbours with the same answer are one
+  interval, so a new interval starts where anything in the answer changes:
+  the outcome, the offenders, who is overdue, the counts, the reason.
+
+An implementation that evaluates as of a date conforms by doing so for each
+date of the range over that date's world; nothing here requires it to work
+that way. Unknown is not an outcome: a metric with no value in its window
+is `skipped` with `missing_value`, as in an evaluate case. An offender goes
+from overdue to late once and never back, and stays an offender: a
+constraint over events does not recover. What a history is read for (a
+hypothesis about two constraints, a detector's lead) is the application's
+concern and is not fixed here.
 
 ## Decisions the corpus fixes
 
@@ -315,6 +355,15 @@ These were open in `docs/design.md` §16 or unstated; the cases settle them.
     server marks an issue accepted rather than teaching its rules to skip).
     If a second lexicon needs an exception clause, that is the signal for a
     sibling package with its own evaluator, not for entry into the core.
+16. **There is no deadline form.** `within D after E` is a window with two
+    ends, so an event before the anchor is outside it
+    (`sequencing-event-on-the-anchor-date`). A form with one end, "no later
+    than D after E", was considered on 2026-12-30 and waits by the rule of
+    two. The only data in which an early event offends is this fixture's
+    loans. In the two profiles under `examples/`, written from
+    real records, every anchored sentence names an event that cannot precede its anchor: an
+    assessment and the fix it assesses, a closure and its opening, an
+    application and its commit.
 
 ## Coverage
 
@@ -324,4 +373,7 @@ time form in §8, the attestation options in §9, the storage-form markers in
 notes. The reject cases cover the lexical errors, the strict setting, rule
 4 and rule 7. The evaluate cases cover each outcome of §12 including the
 two rules that protect "satisfied", and one case per shape whose meaning
-depends on the evaluation date.
+depends on the evaluation date. The history cases cover an anchored window
+passing from open to overdue to late, a relative window lapsing with no
+record changing, a record that ends, and a metric that loses and regains
+its value.

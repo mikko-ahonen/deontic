@@ -38,9 +38,10 @@ What this concept adds is in three places, none of them the core grammar:
    the record of an inquiry, and a domain dictionary for the constraints
    whose values are in question. Both exist as examples.
 2. **A richer evaluation contract**: a constraint's value over a range of
-   dates, with what is unknown. A sibling to the core's evaluate contract,
-   with its own corpus (the mechanism decision 15 of the corpus README
-   names).
+   dates, with what is unknown. It turned out to need one rule and no new
+   outcome, so since 2026-12-30 it is a case format of the core's corpus,
+   `conformance/history/`. Reading a hypothesis from two histories stays
+   outside the core (§8).
 3. **One sentence shape with no modal**, for a general claim relating two
    constraints (§8).
 
@@ -244,7 +245,12 @@ derived from a record of what was done, or observed. The two can disagree,
 and where they do is a finding: twice in three incidents a change was in
 the repository and not on the host.
 
-Two cases exist:
+The format is in the core's corpus since 2026-12-30
+(`conformance/history/`, three cases over the fixture): it is an evaluate
+case with a range, and it uses nothing the core refuses. Unknown did not
+need to be an outcome, and the basis of an interval is not recorded. What
+stays the sibling's is everything read from histories, below. Two cases
+on real data exist:
 [`disk-september.json`](../examples/infra/history/disk-september.json),
 three constraints on each of twenty days, and
 [`disk-cleanup-autumn.json`](../examples/infra/history/disk-cleanup-autumn.json),
@@ -312,8 +318,9 @@ between compliance and investigation, closed.
    need only the repository as of each incident.
 3. A record of operations with times and post-checks, as a source of
    history.
-4. The sibling as a format of its own: a schema for history cases, and
-   `overdue` in the evaluate corpus.
+4. Done: history cases are a format of the core's corpus, and `overdue` is
+   in the evaluate corpus for both shapes that can carry it. The
+   hypothesis reading remains an example.
 5. Core changes where the rule of two is met: time of day first.
 
 **The goal is shared, machine-readable organizational knowledge connecting

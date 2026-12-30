@@ -25,7 +25,7 @@ defined over the subject's witnesses:
 | `must @verb@ a $T$ [filter]` | a witness exists whose object is a `T` matching the filter |
 | `must @verb@ at least N $T$` | at least N distinct such objects |
 | `… within the last D` | a qualifying witness whose date lies in (as-of − D, as-of] |
-| `… within D after $E$` | a qualifying witness dated in [E, E + D], where E is the subject's event; no offence while that window is still open |
+| `… within D after $E$` | a qualifying witness dated in [E, E + D], where E is the subject's event; no offence while that window is still open; once violated, an offender with no qualifying witness as of the date is `overdue` |
 | `… before $E$` / `after $E$` | a qualifying witness dated before / after E |
 | `… every P` (cadence) | a qualifying witness dated within the last P |
 | `No … may @verb@ …` / `must not` | no qualifying witness exists |

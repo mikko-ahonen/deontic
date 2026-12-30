@@ -16,9 +16,9 @@
       "source": "$$Unapplied Changes$$ contribute to $$Outcomes$$.",
       "cause": "Unapplied Change",
       "effect": "Outcome",
-      "instances": ["d-c-filter-unwritten", "d-c-unapplied", "p-c-env-loop"],
+      "instances": ["d-c-filter-unwritten", "p-c-env-loop"],
       "counter_instances": [],
-      "proposed": [],
+      "proposed": ["d-c-unapplied"],
       "investigations": ["inv-disk", "inv-ingest"]
     },
     {

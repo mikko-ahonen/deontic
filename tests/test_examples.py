@@ -169,7 +169,7 @@ def test_hypotheses_name_constraints_of_the_infra_profile():
         assert ("lead days" in h) <= ("since" in h)
 
 
-# --- outcome history: a proposed format, two cases ---------------------------------------
+# --- outcome history: the corpus's history format on real data, two cases ---------------------------------------
 
 HISTORIES = {p.name: json.loads(p.read_text()) for p in sorted((ROOT / "examples" / "infra" / "history").glob("*.json"))}
 

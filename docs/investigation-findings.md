@@ -30,7 +30,7 @@ script that hard-codes the 19 constraints the profile then had, not by a
 conformant evaluator, so the case file carries no outcomes. The profile
 has since gained two constraints about hypotheses; see
 [investigation-constraints.md](investigation-constraints.md). When this was written nobody had validated any claim as an
-investigation lead (three have been since, on 2026-12-29): the record holds the standing the reports give and the
+investigation lead (three were on 2026-12-29 and the rest on 2026-12-30, [investigation-outcomes.md](investigation-outcomes.md) §8): the record holds the standing the reports give and the
 judgements of whoever handled each incident at the time. The recording is
 selective; not every row of the reports' timelines became an occurrence.
 
@@ -78,8 +78,9 @@ invents 18 entity ids and 13 ids for what an intervention changes. Nothing
 resolves them. It cost less than expected because none of these incidents
 needed a path through the entity.
 
-**The five-year attestation window looks wrong: not tested.** No validation
-by a lead exists to apply it to.
+**The five-year attestation window looks wrong: not tested.** When this was
+written no validation by a lead existed to apply it to. All 64 claims have
+one since 2026-12-30, none old enough to test the window.
 
 **Joint causes come up: confirmed, and reclassified.** 17 of 25 explained
 effects have more than one validated cause. Two of the three reports say,

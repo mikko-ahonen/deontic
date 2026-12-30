@@ -21,14 +21,15 @@ result of a throwaway check; §1 here replaces it.
 
 ## 1. Outcomes
 
-16 of 22 constraints are satisfied, on 492 records as of 2026-12-29. The
-constructed case `onboarding-217.json` evaluates to exactly its
+18 of 22 constraints are satisfied, on 492 records as of 2026-12-30. It was
+16 of 22 a day earlier: the table shows that state, and §8 what changed it.
+The constructed case `onboarding-217.json` evaluates to exactly its
 hand-derived outcomes.
 
-| Constraint | Offenders | Hand check | Reading |
+| Constraint | Offenders on 12-29 | Hand check | Reading |
 |---|---|---|---|
-| `validated-attested` | 45 | 43 | Record incomplete. 44 have the handler's judgement and nobody's since; 1 has none. |
-| `rejected-attested` | 7 | 6 | Same. All 7 were rejected by the handler only. |
+| `validated-attested` | 45, now 0 | 43 | The record was incomplete. 44 had the handler's judgement and nobody's since; 1 had none. Judged on 2026-12-30 (§8). |
+| `rejected-attested` | 7, now 0 | 6 | Same. All 7 were rejected by the handler only. |
 | `root-cause-accepted` | 4 | 4 | Same: no process owner has accepted a root cause. |
 | `root-cause-addressed` | 1 | 1 | The rule is wrong (findings §4.6): the cause was accepted, on purpose. |
 | `intervention-assessed` | 1 | 1 | Assessed late, with no verdict: §2. |
@@ -185,11 +186,16 @@ In the record's terms this is two of the sentences in
 | `d-c-unapplied` | B | the fix of 09-03 | a role that routine deploys do not run; unapplied for two weeks | an outcome: the second disk fill |
 | `d-c-filter-unwritten` | B | the keep label's exclusion from the prune | the command; it was in the comment and the commit message | an outcome: CI down a second time (§4) |
 
-All four are validated by the handler and by nobody else.
+When this was written all four were validated by the handler and by nobody
+else. The lead's review of 2026-12-30 confirmed three and set
+`d-c-unapplied` to inconclusive: the change did go unapplied for two
+weeks, but the fix it carried kept a cache prune that leaves most of the
+cache, so applying it would not have removed what filled the disk (§8).
+The sentence has three instances and one claim that is no longer one.
 
-**There are no counter-instances:** no claim with an unapplied change as
-its cause was rejected or left inconclusive, in these or the other two
-investigations. That is weaker than it sounds. The record has four
+**There were no counter-instances** before that review: no claim with an
+unapplied change as its cause was rejected or left inconclusive, in these
+or the other two investigations. That is weaker than it sounds. The record has four
 occurrences tagged as unapplied changes and every one of them is the cause
 of a validated claim, which is how they came to be recorded: nobody wrote
 down a change that failed to arrive and did no harm. The denominator is
@@ -206,3 +212,68 @@ missing, as it is for every general sentence here (findings §5).
 4. Read the prune of 2026-12-30 for whether the label filter holds.
 5. Done: the first investigation is closed (§3). Decide whether a closed
    investigation may leave decided fixes unmade without saying so.
+
+## 8. The claims judged by a lead
+
+On 2026-12-30 the investigation lead judged the 61 claims that had no
+lead judgement. Each was first read against its incident report, the
+working record and the commits by a reader who had not written the claim
+and was asked to find where the claim misread its source.
+
+| Result | Claims |
+|---|---|
+| Confirmed as recorded | 41: 34 validated, 7 rejected |
+| Confirmed after the record was corrected | 6 |
+| Validated to inconclusive | 5 |
+| Machine-proposed, now validated | 3 |
+| Left inconclusive, with the lead's judgement | 6: 5 machine-proposed, 1 other |
+
+`validated-attested` and `rejected-attested` hold. The four that remain
+violated are about root causes, one late assessment and one late closure.
+
+**What the read found.** 41 claims rest on a passage of their source as
+they stand. Most of the other 20 are of four kinds.
+
+- **A claim that outlived its correction.** The report of the first
+  incident was corrected on 2026-12-27: the alert fired twenty minutes in
+  and was left unattended, it was not twelve hours late. The rejected
+  claim still described the late alert as something that happened, and
+  its link to the report still said "supports".
+- **The right effect under the wrong cause.** Two claims said the build
+  cache's size cap removed the runner's job image. The size cap removes
+  no image. The image went to the 48-hour age filter of the image prune,
+  three weeks older. The report makes the same conflation; the commit
+  that fixed it does not.
+- **A cause that held and a step nobody showed.** Five validated claims.
+  The unapplied fix would not have removed the cache that filled the
+  disk. The burst of 10-07 was the tail of a ten-day episode that the
+  metric history found only on 12-28. One mechanism was validated two
+  days before the measurement that confirms it. One claim had no
+  judgement of any kind and evidence that does not mention its cause.
+- **Counterfactuals.** Three of the machine-proposed claims say an absent
+  control would have prevented or shortened the outcome. The causes held.
+  Nothing in the material can settle the rest, and for one the source's
+  own evidence cuts against it: three signals inside 13 minutes changed
+  nothing. A fourth rests on analogy with a later occurrence and a fifth
+  has no evidence for its link. All five stay inconclusive, which is now
+  a judgement and not an absence of one.
+
+**What it says about the method.**
+
+- **Two claims in three stood as written, and the rest were wrong in a
+  pattern.** None of the 20 was a wrong fact about the outcome. They were
+  wrong about which of two similar mechanisms acted, or took "this held"
+  for "this contributed".
+- **A correction did not propagate.** The report was corrected and the
+  record updated on the same day by the same hand, and one claim and one
+  link kept the old reading. Nothing connects a claim to the sentence of
+  the report it rests on: 91 of 194 evidence links carry no note saying
+  what the evidence showed.
+- **A second reading found what a later history had already shown.** The
+  ten-day episode was in the record, as an occurrence, two days before
+  the review. The two claims it undercuts were not revisited when it was
+  added. A new occurrence does not ask which claims it bears on.
+- **Inconclusive needed a reason.** The record's standing is a tag. The
+  reason a claim was left open is written into its rationale, prefixed
+  with the date, because a claim has no field for it.
+

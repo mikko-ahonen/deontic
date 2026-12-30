@@ -503,3 +503,91 @@ def test_hooks_module_is_the_contract():
     hook.dated = True
     assert hooks.dated(hook)
 
+
+
+# --- history: an evaluate case over a range of dates (README, "history") ------------------
+
+def _in_force(entity, iso):
+    return entity.get("from", "0000-00-00") <= iso and iso < entity.get("until", "9999-99-99")
+
+
+@pytest.mark.parametrize("case", cases("history"))
+def test_history_case_structure(case):
+    from datetime import date
+    assert set(case) <= {"lexicon", "from", "to", "parameters", "note", "sentences", "world", "history"}
+    assert case["lexicon"] == "museum" and case["note"]
+    assert date.fromisoformat(case["from"]) <= date.fromisoformat(case["to"])
+    constraints = [i for i, s in enumerate(case["sentences"]) if " means any " not in s and " refers to " not in s]
+    assert [h["sentence"] for h in case["history"]] == constraints, "one history per constraint sentence, in order"
+    for s in case["sentences"]:
+        assert_markers_balanced(s)
+        for t in marked_terms(s):
+            assert t in lexicon_names() | {marked_terms(d)[0] for d in case["sentences"] if " refers to " in d or " means any " in d}
+
+
+@pytest.mark.parametrize("case", cases("history"))
+def test_history_world_is_one_world_on_every_date(case):
+    """Periods are well-formed, and no date sees two entities with one id or a dangling reference."""
+    from datetime import date, timedelta
+    entities = case["world"]["entities"]
+    for e in entities:
+        assert set(e) <= {"id", "type", "tags", "fields", "from", "until"}
+        t = LEXICON["types"][e["type"]]
+        assert set(e.get("tags", [])) <= set(t.get("tags", []))
+        assert set(e["fields"]) <= set(t["fields"])
+        if "from" in e and "until" in e:
+            assert date.fromisoformat(e["from"]) < date.fromisoformat(e["until"]), e["id"]
+    d, end = date.fromisoformat(case["from"]), date.fromisoformat(case["to"])
+    while d <= end:
+        present = [e for e in entities if _in_force(e, d.isoformat())]
+        ids = [e["id"] for e in present]
+        assert len(ids) == len(set(ids)), f"two states of one id are in force on {d}"
+        for e in present:
+            for k, v in e["fields"].items():
+                kind = LEXICON["types"][e["type"]]["fields"][k]
+                if isinstance(kind, dict) and kind["kind"] == "reference":
+                    assert v in ids, f"{e['id']}.{k} points at {v}, not in force on {d}"
+        d += timedelta(days=1)
+
+
+@pytest.mark.parametrize("case", cases("history"))
+def test_history_intervals_tile_the_range_and_neighbours_differ(case):
+    from datetime import date, timedelta
+    entities = case["world"]["entities"]
+    for h in case["history"]:
+        expected, previous = date.fromisoformat(case["from"]), None
+        late, was_overdue = set(), set()
+        for interval in h["intervals"]:
+            assert date.fromisoformat(interval["from"]) == expected, "intervals are in order and leave no gap"
+            assert interval["from"] <= interval["to"]
+            answer = {k: v for k, v in interval.items() if k not in ("from", "to")}
+            assert_canonical(answer, "history interval")
+            assert answer["outcome"] in ("satisfied", "violated", "skipped")
+            assert answer != previous, "equal neighbours are one interval"
+            assert ("offenders" in answer) == (answer["outcome"] == "violated")
+            assert ("reason" in answer) == (answer["outcome"] == "skipped")
+            offenders, overdue = answer.get("offenders", []), answer.get("overdue", [])
+            assert offenders == sorted(offenders) and overdue == sorted(overdue)
+            assert set(overdue) <= set(offenders)
+            # an offender is in force on every date of the interval that names it
+            d = date.fromisoformat(interval["from"])
+            while d <= date.fromisoformat(interval["to"]):
+                assert set(offenders) <= {e["id"] for e in entities if _in_force(e, d.isoformat())}, (offenders, d)
+                d += timedelta(days=1)
+            # overdue becomes late once and never goes back; late stays an offender
+            late |= was_overdue - set(overdue)
+            assert not (set(overdue) & late) and late <= set(offenders)
+            was_overdue, previous = set(overdue), answer
+            expected = date.fromisoformat(interval["to"]) + timedelta(days=1)
+        assert expected == date.fromisoformat(case["to"]) + timedelta(days=1), "intervals reach the end of the range"
+
+
+def test_history_covers_each_way_an_answer_changes():
+    histories = [json.loads(f.read_text()) for f in sorted((CONFORMANCE / "history").glob("*.json"))]
+    intervals = [i for c in histories for h in c["history"] for i in h["intervals"]]
+    assert {i["outcome"] for i in intervals} == {"satisfied", "violated", "skipped"}
+    assert any("overdue" in i for i in intervals)
+    entities = [e for c in histories for e in c["world"]["entities"]]
+    assert any("until" in e for e in entities) and any("from" in e for e in entities)
+    ids = [e["id"] for c in histories for e in c["world"]["entities"]]
+    assert any(ids.count(i) > 1 for i in set(ids)), "one case shows a record in two states"

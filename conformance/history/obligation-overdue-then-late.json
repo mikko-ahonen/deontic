@@ -1,0 +1,61 @@
+{
+  "lexicon": "museum",
+  "from": "2026-05-01",
+  "to": "2026-06-05",
+  "note": "One loan, due on 05-10 and returned on 05-30, written as two states of the same record. Its window is 05-10 to 05-24. Until the window closes there is no offence. From 05-25 the loan offends and is overdue; from the day of the return it offends and is late, to the end of the range. An offender goes from overdue to late once and never back.",
+  "sentences": [
+    "Every $loan$ must @be returned@ within #14 days# after $Due Date$."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "l1",
+        "type": "loan",
+        "until": "2026-05-30",
+        "fields": {
+          "due on": "2026-05-10"
+        }
+      },
+      {
+        "id": "l1",
+        "type": "loan",
+        "from": "2026-05-30",
+        "fields": {
+          "due on": "2026-05-10",
+          "returned on": "2026-05-30"
+        }
+      }
+    ]
+  },
+  "history": [
+    {
+      "sentence": 0,
+      "intervals": [
+        {
+          "from": "2026-05-01",
+          "to": "2026-05-24",
+          "outcome": "satisfied"
+        },
+        {
+          "from": "2026-05-25",
+          "to": "2026-05-29",
+          "outcome": "violated",
+          "offenders": [
+            "l1"
+          ],
+          "overdue": [
+            "l1"
+          ]
+        },
+        {
+          "from": "2026-05-30",
+          "to": "2026-06-05",
+          "outcome": "violated",
+          "offenders": [
+            "l1"
+          ]
+        }
+      ]
+    }
+  ]
+}

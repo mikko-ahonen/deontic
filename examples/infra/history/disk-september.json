@@ -2,7 +2,7 @@
   "lexicon": "../dictionary.json",
   "from": "2026-09-01",
   "to": "2026-09-20",
-  "note": "One host, twenty days, real values with the host generalised. A proposed format: see docs/investigation-constraints.md \u00a75. The history was derived by a throwaway script outside this package, which does not evaluate.",
+  "note": "One host, twenty days, real values with the host generalised. The format is the history case of the conformance corpus; docs/investigation-constraints.md \u00a75 has what it showed. The history was derived by a throwaway script outside this package, which does not evaluate.",
   "sentences": [
     "Every $change$ must @be applied@ within #1 day# after $Commit$.",
     "The $Disk Use$ of every $host$ must be at most #85 percent# per day.",

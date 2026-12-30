@@ -340,9 +340,11 @@ their answers.
 ## 5. A first outcome history
 
 [`disk-september.json`](../examples/infra/history/disk-september.json) is
-one host over twenty days, with real values. It is a proposed format for
-the sibling of [investigation.md](investigation.md) §8, and the smallest
-one that works.
+one host over twenty days, with real values. It was written as a proposed
+format, the smallest one that works. Since 2026-12-30 the format is in the
+conformance corpus (`conformance/history/`), with one addition found while
+writing the fixture cases: a record may appear in more than one state, as
+a loan before and after its return does.
 
 **The format** is an evaluate case with a range in place of a date.
 
@@ -396,7 +398,8 @@ reading is already `skipped` with `missing_value`.
 
 ### Overdue and late
 
-A violated interval of a sequencing sentence may carry `overdue`: those of
+A violated interval of a sequencing sentence, or of an obligation with a
+window anchored on an event, may carry `overdue`: those of
 its offenders for which the required event has not happened as of the
 date. The other offenders are late: the event happened, outside the
 window. Nothing else changes. Offenders are who they were, and the
@@ -411,9 +414,9 @@ sentence stays violated.
 The interval splits where the answer changes, by the rule that already
 merges equal neighbours. An offender goes from overdue to late once and
 never back. A hypothesis reads the overdue days; an audit reads all of
-them. The evaluate corpus has the same pair in one case, a loan returned
-late and a loan never returned, and cannot tell them apart; the key would
-fit there unchanged.
+them. The evaluate corpus has the same pair, a loan returned late and a
+loan never returned, and carries the key for both shapes
+(`sequencing-within-after`, `obligation-anchored-late-and-overdue`).
 
 ### A hypothesis read from two histories
 
@@ -561,7 +564,9 @@ hypothesis about this incident, like the other 25.
 - A commit message is a record, and here it predicted the incident. No
   machine reads it.
 - All seven claims are the recorder's own. The lead validated one, the
-  untaken alert, on 2026-12-29; six are unjudged.
+  untaken alert, on 2026-12-29, and judged the other six on 2026-12-30:
+  two validated, four left inconclusive
+  ([investigation-outcomes.md](investigation-outcomes.md) §8).
 
 ## 7. What this needs from the language
 
@@ -574,7 +579,12 @@ hypothesis about this incident, like the other 25.
   constraints, and constraints are not entities of any world.
 - **Outcome history.** Value, since, lead and what a replay showed are
   fields filled by hand. They are one constraint evaluated over a range of
-  dates.
+  dates. The format for that is in the corpus since 2026-12-30; the
+  reading of a hypothesis from two histories is not.
+- **Not a deadline form.** A sentence with one end, "no later than", was
+  considered and declined by the rule of two: no anchored sentence in
+  either profile names an event that can precede its anchor (decision 16
+  of the corpus README).
 
 ## 8. Next
 

@@ -1,0 +1,100 @@
+{
+  "lexicon": "museum",
+  "from": "2026-05-20",
+  "to": "2026-07-05",
+  "parameters": {
+    "maximum humidity": 55
+  },
+  "note": "Each reading is in force from the day it was measured, so a date sees only the readings made by then. The window is the calendar month containing the date. May has one reading of 50. June has none until 06-10, so the metric has no value and the sentence skips: unknown needs no outcome of its own. The reading of 64 violates from 06-10; the reading of 40 on 06-20 brings the mean to 52. July has no reading in the range. `counts` is part of the answer, so a change of value alone would also split an interval.",
+  "sentences": [
+    "$Main Gallery$ refers to exactly one $gallery$ where name is \"Main\".",
+    "The $Humidity$ of $Main Gallery$ must be at most <maximum humidity> per calendar month."
+  ],
+  "world": {
+    "entities": [
+      {
+        "id": "g1",
+        "type": "gallery",
+        "tags": [
+          "public"
+        ],
+        "fields": {
+          "name": "Main"
+        }
+      },
+      {
+        "id": "r1",
+        "type": "reading",
+        "from": "2026-05-10",
+        "fields": {
+          "gallery": "g1",
+          "humidity": 50,
+          "measured on": "2026-05-10"
+        }
+      },
+      {
+        "id": "r2",
+        "type": "reading",
+        "from": "2026-06-10",
+        "fields": {
+          "gallery": "g1",
+          "humidity": 64,
+          "measured on": "2026-06-10"
+        }
+      },
+      {
+        "id": "r3",
+        "type": "reading",
+        "from": "2026-06-20",
+        "fields": {
+          "gallery": "g1",
+          "humidity": 40,
+          "measured on": "2026-06-20"
+        }
+      }
+    ]
+  },
+  "history": [
+    {
+      "sentence": 1,
+      "intervals": [
+        {
+          "from": "2026-05-20",
+          "to": "2026-05-31",
+          "outcome": "satisfied"
+        },
+        {
+          "from": "2026-06-01",
+          "to": "2026-06-09",
+          "outcome": "skipped",
+          "reason": "missing_value",
+          "metric": "Humidity"
+        },
+        {
+          "from": "2026-06-10",
+          "to": "2026-06-19",
+          "outcome": "violated",
+          "offenders": [
+            "g1"
+          ],
+          "counts": {
+            "value": 64,
+            "threshold": 55
+          }
+        },
+        {
+          "from": "2026-06-20",
+          "to": "2026-06-30",
+          "outcome": "satisfied"
+        },
+        {
+          "from": "2026-07-01",
+          "to": "2026-07-05",
+          "outcome": "skipped",
+          "reason": "missing_value",
+          "metric": "Humidity"
+        }
+      ]
+    }
+  ]
+}
